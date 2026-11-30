@@ -321,10 +321,7 @@
 
             sessionStorage.removeItem("guestMode");
 
-            message.style.color = "#86efac";
-            message.textContent =
-                "Welcome, " + player.display_name +
-                "! Login successful.";
+            mwindow.location.replace("dashboard.html");
 
         } catch (error) {
             message.style.color = "#fca5a5";

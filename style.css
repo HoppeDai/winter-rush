@@ -1,0 +1,282 @@
+
+/* =========================
+   WINTER RUSH CHAMPIONSHIP
+   Global Styles
+   ========================= */
+
+:root {
+    --background: #0b1524;
+    --surface: #152438;
+    --card: #1b2d43;
+    --accent: #9bd8ff;
+    --text: #f4f8ff;
+    --muted: #a8bbd0;
+    --border: #30465e;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* Navigation */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 6%;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--accent);
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+nav a:hover {
+    color: var(--accent);
+}
+
+/* Main Layout */
+
+main {
+    max-width: 1150px;
+    margin: auto;
+    padding: 30px 24px;
+}
+
+/* Hero Section */
+
+.hero {
+    text-align: center;
+    padding: 75px 20px;
+    margin-bottom: 30px;
+    background: radial-gradient(
+        ellipse at top,
+        #203d5c,
+        #0b1524 75%
+    );
+    border-radius: 20px;
+}
+
+.subtitle {
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+}
+
+.hero h1 {
+    font-size: clamp(32px, 6vw, 58px);
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 18px;
+}
+
+.hero p:not(.subtitle) {
+    color: var(--muted);
+    font-size: 17px;
+}
+
+.season {
+    display: inline-block;
+    margin-top: 24px;
+    padding: 8px 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 30px;
+    color: var(--accent);
+    font-size: 13px;
+}
+
+/* Announcements */
+
+.announcement {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 35px;
+}
+
+.announcement h2 {
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+
+.announcement p {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* Competition Cards */
+
+.competitions h2 {
+    font-size: 25px;
+    margin-bottom: 20px;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 26px;
+    text-decoration: none;
+    color: var(--text);
+    min-height: 220px;
+    transition: transform 0.2s,
+                border-color 0.2s,
+                background 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+    background: #223a54;
+}
+
+.card .icon {
+    font-size: 32px;
+    margin-bottom: 14px;
+}
+
+.card h3 {
+    font-size: 21px;
+    margin-bottom: 8px;
+}
+
+.card p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 18px;
+}
+
+.explore {
+    margin-top: auto;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 30px 20px;
+    margin-top: 40px;
+    border-top: 1px solid var(--border);
+}
+
+/* Tablet Layout */
+
+@media (max-width: 850px) {
+    .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile Layout */
+
+@media (max-width: 550px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+        padding: 18px;
+    }
+
+    nav {
+        gap: 22px;
+    }
+
+    main {
+        padding: 20px 15px;
+    }
+
+    .hero {
+        padding: 45px 10px;
+    }
+
+    .subtitle {
+        font-size: 10px;
+        letter-spacing: 2px;
+    }
+
+    .hero p:not(.subtitle) {
+        font-size: 14px;
+    }
+
+    .card-grid {
+        gap: 12px;
+    }
+
+    .card {
+        padding: 16px;
+        min-height: 210px;
+    }
+
+    .card h3 {
+        font-size: 17px;
+    }
+
+    .card p {
+        font-size: 12px;
+    }
+
+    .card .icon {
+        font-size: 26px;
+    }
+
+    .explore {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 340px) {
+    .card-grid {
+        grid-template-columns: 1fr;
+    }
+}

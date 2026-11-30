@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Winter Rush</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            background: #0d1726;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: #152438;
+            border: 1px solid #30465e;
+            border-radius: 18px;
+            padding: 32px;
+            box-sizing: border-box;
+        }
+
+        .brand {
+            color: #9bd8ff;
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 28px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+            font-size: 28px;
+        }
+
+        .subtitle, .hint {
+            color: #a8bbd0;
+            line-height: 1.5;
+        }
+
+        .hint {
+            font-size: 12px;
+        }
+
+        label {
+            display: block;
+            margin: 20px 0 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #30465e;
+            border-radius: 8px;
+            background: #0d1726;
+            color: white;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .password-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 8px;
+            padding: 13px;
+        }
+
+        .show-button {
+            background: #203951;
+            color: #9bd8ff;
+            border: 1px solid #30465e;
+        }
+
+        .login-button {
+            width: 100%;
+            margin-top: 24px;
+            background: #9bd8ff;
+            color: #0d1726;
+            border: none;
+            font-size: 15px;
+        }
+
+        .guest-button {
+            width: 100%;
+            background: transparent;
+            color: #9bd8ff;
+            border: 1px solid #9bd8ff;
+        }
+
+        .separator {
+            border-top: 1px solid #30465e;
+            margin: 25px 0;
+        }
+
+        .guest-text {
+            text-align: center;
+            color: #a8bbd0;
+            font-size: 13px;
+        }
+
+        #message {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .footer-text {
+            text-align: center;
+            color: #a8bbd0;
+            font-size: 11px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-wrapper">
+    <div class="login-card">
+
+        <div class="brand">❄ WINTER RUSH</div>
+
+        <h1>Welcome back!</h1>
+        <p class="subtitle">
+            Train together. Compete together.
+            Come back stronger.
+        </p>
+
+        <form id="loginForm">
+
+            <label for="playerName">Player Name</label>
+
+            <input
+                type="text"
+                id="playerName"
+                placeholder="Enter your name"
+                autocomplete="username"
+                required
+            >
+
+            <p class="hint">
+                Use your name as listed in the
+                Winter Rush Quick Guide.
+            </p>
+
+            <label for="password">Password</label>
+
+            <div class="password-row">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="show-button"
+                    id="showPassword"
+                >Show</button>
+            </div>
+
+            <button
+                type="submit"
+                class="login-button"
+                id="loginButton"
+            >Log In</button>
+
+            <p id="message" role="status"></p>
+
+        </form>
+
+        <div class="separator"></div>
+
+        <p class="guest-text">
+            Just here to follow the competition?
+        </p>
+
+        <button
+            class="guest-button"
+            id="guestButton"
+        >Continue as Guest</button>
+
+        <p class="footer-text">
+            Arizona Women's Rugby<br>
+            Winter Rush Championship 2026–2027
+        </p>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const loginButton = document.getElementById("loginButton");
+    const passwordInput = document.getElementById("password");
+
+    document.getElementById("showPassword")
+        .addEventListener("click", function () {
+            const hidden = passwordInput.type === "password";
+            passwordInput.type = hidden ? "text" : "password";
+            this.textContent = hidden ? "Hide" : "Show";
+        });
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const name = document.getElementById("playerName")
+            .value.trim().toLowerCase();
+
+        const password = passwordInput.value;
+
+        const email = name.includes("@")
+            ? name
+            : name + "@winter-rush.invalid";
+
+        loginButton.disabled = true;
+        loginButton.textContent = "Logging in...";
+        message.textContent = "";
+
+        try {
+            const { data, error } =
+                await db.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+
+            if (error) throw error;
+
+            const { data: player, error: profileError } =
+                await db.from("players")
+                    .select("display_name, role")
+                    .eq("user_id", data.user.id)
+                    .single();
+
+            if (profileError || !player) {
+                await db.auth.signOut();
+                throw new Error("Profile unavailable");
+            }
+
+            sessionStorage.removeItem("guestMode");
+
+            message.style.color = "#86efac";
+            message.textContent =
+                "Welcome, " + player.display_name +
+                "! Login successful.";
+
+        } catch (error) {
+            message.style.color = "#fca5a5";
+            message.textContent =
+                "Unable to log in. Check your name and password.";
+        } finally {
+            loginButton.disabled = false;
+            loginButton.textContent = "Log In";
+        }
+    });
+
+    document.getElementById("guestButton")
+        .addEventListener("click", async function () {
+            const { error } = await db.auth.signOut();
+
+            if (error) {
+                message.textContent = "Unable to enter guest mode.";
+                return;
+            }
+
+            sessionStorage.setItem("guestMode", "true");
+            window.location.href = "index.html";
+        });
+</script>
+
+</body>
+</html>

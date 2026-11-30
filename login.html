@@ -26,11 +26,11 @@
 
         .login-card {
             width: 100%;
-            max-width: 400px;
+            max-width: 520px;
             background: #152438;
             border: 1px solid #30465e;
-            border-radius: 18px;
-            padding: 32px;
+            border-radius: 22px;
+            padding: 42px;
             box-sizing: border-box;
         }
 
@@ -38,40 +38,44 @@
             color: #9bd8ff;
             text-align: center;
             font-weight: bold;
+            font-size: 20px;
             letter-spacing: 3px;
-            margin-bottom: 28px;
+            margin-bottom: 32px;
         }
 
         h1 {
-            margin-bottom: 8px;
-            font-size: 28px;
-        }
-
-        .subtitle, .hint {
-            color: #a8bbd0;
-            line-height: 1.5;
+            margin-bottom: 12px;
+            font-size: 36px;
         }
 
         .hint {
-            font-size: 12px;
+            color: #a8bbd0;
+            line-height: 1.5;
+            font-size: 14px;
+            margin-top: 8px;
         }
 
         label {
             display: block;
-            margin: 20px 0 8px;
-            font-size: 14px;
+            margin: 24px 0 10px;
+            font-size: 16px;
             font-weight: bold;
         }
 
         input {
             width: 100%;
-            padding: 13px;
+            padding: 16px;
             border: 1px solid #30465e;
-            border-radius: 8px;
+            border-radius: 10px;
             background: #0d1726;
             color: white;
-            font-size: 16px;
+            font-size: 18px;
             box-sizing: border-box;
+        }
+
+        input:focus {
+            outline: 2px solid #9bd8ff;
+            outline-offset: 1px;
         }
 
         .password-row {
@@ -79,11 +83,23 @@
             gap: 8px;
         }
 
+        .password-row input {
+            flex: 1;
+            min-width: 0;
+        }
+
         button {
             cursor: pointer;
+            font-family: inherit;
             font-weight: bold;
-            border-radius: 8px;
-            padding: 13px;
+            font-size: 16px;
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
         }
 
         .show-button {
@@ -94,11 +110,15 @@
 
         .login-button {
             width: 100%;
-            margin-top: 24px;
+            margin-top: 28px;
             background: #9bd8ff;
             color: #0d1726;
             border: none;
-            font-size: 15px;
+            font-size: 18px;
+        }
+
+        .login-button:hover {
+            background: #bce6ff;
         }
 
         .guest-button {
@@ -108,27 +128,60 @@
             border: 1px solid #9bd8ff;
         }
 
+        .guest-button:hover {
+            background: #203951;
+        }
+
         .separator {
             border-top: 1px solid #30465e;
-            margin: 25px 0;
+            margin: 30px 0;
         }
 
         .guest-text {
             text-align: center;
             color: #a8bbd0;
-            font-size: 13px;
+            font-size: 15px;
+            margin-bottom: 12px;
         }
 
         #message {
-            font-size: 13px;
+            font-size: 15px;
             line-height: 1.5;
+            margin-top: 12px;
+        }
+
+        #message:empty {
+            display: none;
         }
 
         .footer-text {
             text-align: center;
             color: #a8bbd0;
-            font-size: 11px;
-            margin-top: 25px;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 28px;
+        }
+
+        @media (max-width: 600px) {
+            .login-wrapper {
+                padding: 16px;
+            }
+
+            .login-card {
+                padding: 26px;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            .brand {
+                font-size: 18px;
+            }
+
+            input {
+                font-size: 16px;
+            }
         }
     </style>
 </head>
@@ -162,6 +215,7 @@
             <label for="password">Password</label>
 
             <div class="password-row">
+
                 <input
                     type="password"
                     id="password"
@@ -175,6 +229,7 @@
                     class="show-button"
                     id="showPassword"
                 >Show</button>
+
             </div>
 
             <button
@@ -194,6 +249,7 @@
         </p>
 
         <button
+            type="button"
             class="guest-button"
             id="guestButton"
         >Continue as Guest</button>
@@ -214,15 +270,25 @@
     const message = document.getElementById("message");
     const loginButton = document.getElementById("loginButton");
     const passwordInput = document.getElementById("password");
+    const guestButton = document.getElementById("guestButton");
+
+    // Show or hide password
 
     document.getElementById("showPassword")
         .addEventListener("click", function () {
+
             const hidden = passwordInput.type === "password";
+
             passwordInput.type = hidden ? "text" : "password";
+
             this.textContent = hidden ? "Hide" : "Show";
         });
 
+
+    // Player and administrator login
+
     form.addEventListener("submit", async function (event) {
+
         event.preventDefault();
 
         const name = document.getElementById("playerName")
@@ -235,17 +301,35 @@
             : name + "@winter-rush.invalid";
 
         loginButton.disabled = true;
+        guestButton.disabled = true;
         loginButton.textContent = "Logging in...";
         message.textContent = "";
 
         try {
+
             const { data, error } =
                 await db.auth.signInWithPassword({
                     email: email,
                     password: password
                 });
 
-            if (error) throw error;
+            if (error) {
+
+                message.style.color = "#fca5a5";
+
+                if (error.code === "invalid_credentials") {
+                    message.textContent =
+                        "Incorrect name or password. Please try again.";
+                } else {
+                    message.textContent =
+                        "Unable to sign in right now. Please try again.";
+                }
+
+                return;
+            }
+
+
+            // Retrieve the player's profile
 
             const { data: player, error: profileError } =
                 await db.from("players")
@@ -254,36 +338,82 @@
                     .single();
 
             if (profileError || !player) {
+
                 await db.auth.signOut();
-                throw new Error("Profile unavailable");
-            }
 
-            sessionStorage.removeItem("guestMode");
+                message.style.color = "#fca5a5";
 
-            mwindow.location.replace("dashboard.html");
+                message.textContent =
+                    "Your login was successful, but your player profile could not be loaded. Please contact an administrator.";
 
-        } catch (error) {
-            message.style.color = "#fca5a5";
-            message.textContent =
-                "Unable to log in. Check your name and password.";
-        } finally {
-            loginButton.disabled = false;
-            loginButton.textContent = "Log In";
-        }
-    });
-
-    document.getElementById("guestButton")
-        .addEventListener("click", async function () {
-            const { error } = await db.auth.signOut();
-
-            if (error) {
-                message.textContent = "Unable to enter guest mode.";
                 return;
             }
 
+
+            // Successful login
+
+            sessionStorage.removeItem("guestMode");
+
+            message.style.color = "#86efac";
+
+            message.textContent =
+                "Welcome, " + player.display_name + "!";
+
+            window.location.replace("dashboard.html");
+
+
+        } catch (error) {
+
+            console.error("Login error:", error);
+
+            message.style.color = "#fca5a5";
+
+            message.textContent =
+                "Something went wrong. Please refresh and try again.";
+
+        } finally {
+
+            loginButton.disabled = false;
+            guestButton.disabled = false;
+            loginButton.textContent = "Log In";
+
+        }
+    });
+
+
+    // Continue as guest
+
+    guestButton.addEventListener("click", async function () {
+
+        guestButton.disabled = true;
+        loginButton.disabled = true;
+        message.textContent = "";
+
+        try {
+
+            const { error } = await db.auth.signOut();
+
+            if (error) throw error;
+
             sessionStorage.setItem("guestMode", "true");
+
             window.location.href = "index.html";
-        });
+
+        } catch (error) {
+
+            message.style.color = "#fca5a5";
+
+            message.textContent =
+                "Unable to enter guest mode. Please try again.";
+
+        } finally {
+
+            guestButton.disabled = false;
+            loginButton.disabled = false;
+
+        }
+    });
+
 </script>
 
 </body>

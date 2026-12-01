@@ -1,0 +1,509 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player Profile | Winter Rush</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0d1726;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .profile-nav {
+            background: #152438;
+            border-bottom: 1px solid #30465e;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            color: #9bd8ff;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        a {
+            color: #9bd8ff;
+            text-decoration: none;
+        }
+
+        .profile-container {
+            max-width: 950px;
+            margin: auto;
+            padding: 25px 20px 70px;
+        }
+
+        .profile-card {
+            background: #152438;
+            border: 1px solid #30465e;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .profile-banner {
+            height: 190px;
+            background: linear-gradient(
+                120deg, #203b55, #426785, #203951
+            );
+            background-size: cover;
+            background-position: center;
+        }
+
+        .profile-content {
+            padding: 25px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-top: -65px;
+        }
+
+        .profile-avatar {
+            width: 110px;
+            height: 110px;
+            background: #304e68;
+            border: 5px solid #152438;
+            border-radius: 50%;
+            color: #9bd8ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 42px;
+            font-weight: bold;
+            flex-shrink: 0;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .profile-identity {
+            flex: 1;
+            padding-top: 45px;
+        }
+
+        .profile-identity h1 {
+            margin: 5px 0;
+            font-size: 30px;
+        }
+
+        .muted {
+            color: #a8bbd0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .profile-bio {
+            margin-top: 22px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .edit-button {
+            background: #9bd8ff;
+            color: #0d1726;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #152438;
+            border: 1px solid #30465e;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .stat-value {
+            color: #9bd8ff;
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .section-card {
+            background: #152438;
+            border: 1px solid #30465e;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .section-card h2 {
+            margin-top: 0;
+        }
+
+        .detail {
+            padding: 15px 0;
+            border-bottom: 1px solid #30465e;
+        }
+
+        .detail:last-child {
+            border-bottom: none;
+        }
+
+        .detail-value {
+            margin-top: 6px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 600px) {
+
+            .profile-banner {
+                height: 140px;
+            }
+
+            .profile-content {
+                padding: 18px;
+            }
+
+            .profile-header {
+                gap: 12px;
+                margin-top: -50px;
+            }
+
+            .profile-avatar {
+                width: 80px;
+                height: 80px;
+                font-size: 30px;
+            }
+
+            .profile-identity {
+                padding-top: 30px;
+            }
+
+            .profile-identity h1 {
+                font-size: 22px;
+            }
+
+            .stats-grid {
+                gap: 8px;
+            }
+
+            .stat-card {
+                padding: 15px 10px;
+            }
+
+            .stat-value {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="profile-nav">
+
+    <div class="brand">❄ WINTER RUSH</div>
+
+    <a href="dashboard.html">← Dashboard</a>
+
+</header>
+
+<p id="loadingMessage"
+   style="text-align:center; padding:30px;">
+    Loading your profile...
+</p>
+
+<main class="profile-container" id="profilePage" hidden>
+
+    <section class="profile-card">
+
+        <div class="profile-banner" id="profileBanner"></div>
+
+        <div class="profile-content">
+
+            <div class="profile-header">
+
+                <div class="profile-avatar" id="profileAvatar">
+                    ?
+                </div>
+
+                <div class="profile-identity">
+
+                    <h1 id="profileName">Player</h1>
+
+                    <div class="muted" id="realName"></div>
+
+                    <div class="muted" id="teamName"></div>
+
+                </div>
+
+            </div>
+
+            <p class="profile-bio" id="profileBio">
+                No bio yet.
+            </p>
+
+            <button class="edit-button"
+                onclick="alert('Profile editing coming next!')">
+                ✎ Edit Profile
+            </button>
+
+        </div>
+
+    </section>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="muted">Points</div>
+            <div class="stat-value" id="personalPoints">—</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="muted">Rank</div>
+            <div class="stat-value" id="personalRank">—</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="muted">Activities</div>
+            <div class="stat-value" id="activityCount">—</div>
+        </div>
+
+    </section>
+
+    <section class="section-card">
+
+        <h2>About Me</h2>
+
+        <div class="detail">
+            <div class="muted">Favorite Position</div>
+            <div class="detail-value" id="favoritePosition">
+                Not set
+            </div>
+        </div>
+
+        <div class="detail">
+            <div class="muted">Winter Break Goal</div>
+            <div class="detail-value" id="personalGoal">
+                Not set
+            </div>
+        </div>
+
+    </section>
+
+    <section class="section-card">
+
+        <h2>Weekly Performance</h2>
+
+        <p class="muted">
+            Weekly performance tracking coming soon.
+        </p>
+
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+
+    let currentPlayer = null;
+
+    function formatPoints(value) {
+
+        return Number(value || 0).toLocaleString("en-US", {
+            maximumFractionDigits: 2
+        });
+
+    }
+
+
+    async function loadProfile() {
+
+        try {
+
+            const { data: { session }, error: sessionError } =
+                await db.auth.getSession();
+
+            if (sessionError || !session) {
+
+                window.location.replace("login.html");
+                return;
+
+            }
+
+            const { data: player, error } =
+                await db.from("players")
+                    .select(`
+                        id,
+                        display_name,
+                        nickname,
+                        bio,
+                        avatar_url,
+                        banner_url,
+                        favorite_position,
+                        personal_goal,
+                        team_id,
+                        role
+                    `)
+                    .eq("user_id", session.user.id)
+                    .single();
+
+            if (error) throw error;
+
+            currentPlayer = player;
+
+            renderProfile(player);
+
+            document.getElementById("loadingMessage")
+                .hidden = true;
+
+            document.getElementById("profilePage")
+                .hidden = false;
+
+            await loadProfileStats();
+
+            await loadProfileImages(player);
+
+        } catch (error) {
+
+            console.error(error);
+
+            document.getElementById("loadingMessage")
+                .textContent =
+                    "Unable to load profile: " + error.message;
+
+        }
+
+    }
+
+
+    function renderProfile(player) {
+
+        const name = player.nickname || player.display_name;
+
+        document.getElementById("profileName")
+            .textContent = name;
+
+        document.getElementById("realName")
+            .textContent = player.nickname
+                ? player.display_name : "";
+
+        document.getElementById("profileAvatar")
+            .textContent = name.charAt(0).toUpperCase();
+
+        document.getElementById("profileBio")
+            .textContent = player.bio || "No bio yet.";
+
+        document.getElementById("favoritePosition")
+            .textContent =
+                player.favorite_position || "Not set";
+
+        document.getElementById("personalGoal")
+            .textContent =
+                player.personal_goal || "Not set";
+
+    }
+
+
+    async function loadProfileStats() {
+
+        try {
+
+            const { data, error } =
+                await db.rpc("get_dashboard_stats");
+
+            if (error) throw error;
+
+            document.getElementById("personalPoints")
+                .textContent = formatPoints(data.personal_points);
+
+            document.getElementById("personalRank")
+                .textContent = "#" + data.personal_rank;
+
+            document.getElementById("activityCount")
+                .textContent = formatPoints(data.activity_count);
+
+            document.getElementById("teamName")
+                .textContent =
+                    data.team_name || "Winter Rush Competitor";
+
+        } catch (error) {
+
+            console.error("Profile statistics:", error);
+
+        }
+
+    }
+
+
+    async function loadProfileImages(player) {
+
+        const images = [
+            {
+                path: player.avatar_url,
+                element: "profileAvatar"
+            },
+            {
+                path: player.banner_url,
+                element: "profileBanner"
+            }
+        ];
+
+        for (const item of images) {
+
+            if (!item.path) continue;
+
+            const { data, error } =
+                await db.storage
+                    .from("player-images")
+                    .createSignedUrl(item.path, 3600);
+
+            if (error) {
+
+                console.error(error);
+                continue;
+
+            }
+
+            const element =
+                document.getElementById(item.element);
+
+            element.style.backgroundImage =
+                `url("${data.signedUrl}")`;
+
+            if (item.element === "profileAvatar") {
+
+                element.textContent = "";
+
+            }
+
+        }
+
+    }
+
+
+    loadProfile();
+
+</script>
+
+</body>
+</html>

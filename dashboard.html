@@ -1,0 +1,504 @@
+
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Winter Rush</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0d1726;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .dashboard-nav {
+            background: #152438;
+            border-bottom: 1px solid #30465e;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .dashboard-brand {
+            color: #9bd8ff;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .nav-button {
+            background: #203951;
+            color: #9bd8ff;
+            border: 1px solid #30465e;
+            border-radius: 8px;
+            padding: 10px 16px;
+        }
+
+        .dashboard-container {
+            max-width: 1150px;
+            margin: auto;
+            padding: 30px 24px 100px;
+        }
+
+        .welcome-card {
+            background: linear-gradient(120deg, #203b55, #152438);
+            border: 1px solid #30465e;
+            border-radius: 18px;
+            padding: 32px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: #304e68;
+            color: #9bd8ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .eyebrow {
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: #9bd8ff;
+        }
+
+        .welcome-card h1 {
+            margin: 10px 0;
+            font-size: 34px;
+        }
+
+        .muted {
+            color: #a8bbd0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .stat-card {
+            background: #152438;
+            border: 1px solid #30465e;
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .stat-value {
+            color: #9bd8ff;
+            font-size: 36px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .log-button {
+            width: 100%;
+            padding: 18px;
+            background: #9bd8ff;
+            color: #0d1726;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .section-heading {
+            margin: 32px 0 18px;
+            font-size: 23px;
+        }
+
+        .competition-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .competition-card {
+            background: #152438;
+            border: 1px solid #30465e;
+            border-radius: 14px;
+            padding: 24px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .competition-card:hover {
+            border-color: #9bd8ff;
+            transform: translateY(-3px);
+        }
+
+        .competition-icon {
+            font-size: 32px;
+        }
+
+        .competition-card h3 {
+            margin: 14px 0 8px;
+        }
+
+        .weekly-card {
+            background: #152438;
+            border: 1px solid #30465e;
+            border-radius: 14px;
+            padding: 24px;
+            margin-top: 28px;
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        .day {
+            text-align: center;
+            color: #a8bbd0;
+            font-size: 13px;
+        }
+
+        .activity-bar {
+            height: 90px;
+            background: #203951;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #152438;
+            border-top: 1px solid #30465e;
+            display: flex;
+            justify-content: space-evenly;
+            padding: 15px 10px;
+        }
+
+        .bottom-nav button {
+            background: transparent;
+            border: none;
+            color: #a8bbd0;
+            font-size: 13px;
+        }
+
+        .bottom-nav span {
+            display: block;
+            font-size: 23px;
+            margin-bottom: 5px;
+        }
+
+        .bottom-nav .active {
+            color: #9bd8ff;
+        }
+
+        @media (max-width: 700px) {
+            .competition-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .dashboard-container {
+                padding: 20px 16px 100px;
+            }
+
+            .welcome-card {
+                padding: 22px;
+                gap: 15px;
+            }
+
+            .welcome-card h1 {
+                font-size: 25px;
+            }
+
+            .avatar {
+                width: 60px;
+                height: 60px;
+                font-size: 25px;
+            }
+
+            .stats-grid {
+                gap: 8px;
+            }
+
+            .stat-card {
+                padding: 14px 10px;
+            }
+
+            .stat-value {
+                font-size: 26px;
+            }
+
+            .competition-card {
+                padding: 18px;
+            }
+
+            .dashboard-brand {
+                font-size: 15px;
+                letter-spacing: 1px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="dashboard-nav">
+    <div class="dashboard-brand">❄ WINTER RUSH</div>
+
+    <div class="nav-actions">
+        <button class="nav-button" onclick="comingSoon()">
+            Profile
+        </button>
+
+        <button class="nav-button" id="logoutButton">
+            Log Out
+        </button>
+    </div>
+</header>
+
+<main class="dashboard-container" id="dashboard" hidden>
+
+    <section class="welcome-card">
+        <div class="avatar" id="avatar">?</div>
+
+        <div>
+            <div class="eyebrow">PLAYER DASHBOARD</div>
+            <h1 id="welcomeName">Welcome!</h1>
+            <div class="muted" id="playerDetails"></div>
+            <div class="muted" id="competitionWeek"></div>
+        </div>
+    </section>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="muted">Personal Points</div>
+            <div class="stat-value" id="personalPoints">—</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="muted">Team Rank</div>
+            <div class="stat-value" id="teamRank">—</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="muted">Partner Points</div>
+            <div class="stat-value" id="partnerPoints">—</div>
+        </div>
+
+    </section>
+
+    <button class="log-button" onclick="comingSoon()">
+        + Log an Activity
+    </button>
+
+    <h2 class="section-heading">Your Competitions</h2>
+
+    <section class="competition-grid">
+
+        <div class="competition-card" onclick="comingSoon()">
+            <div class="competition-icon">🏆</div>
+            <h3>Team Cup</h3>
+            <div class="muted">Earn points for your team.</div>
+        </div>
+
+        <div class="competition-card" onclick="comingSoon()">
+            <div class="competition-icon">🤝</div>
+            <h3>Partner Cup</h3>
+            <div class="muted">Complete weekly commitments together.</div>
+        </div>
+
+        <div class="competition-card" onclick="comingSoon()">
+            <div class="competition-icon">🧩</div>
+            <h3>Rush Mafia</h3>
+            <div class="muted">Solve puzzles and earn bonus points.</div>
+        </div>
+
+        <div class="competition-card" onclick="comingSoon()">
+            <div class="competition-icon">🎯</div>
+            <h3>Passing Mania</h3>
+            <div class="muted">Track your accurate passes.</div>
+        </div>
+
+        <div class="competition-card" onclick="comingSoon()">
+            <div class="competition-icon">❄️</div>
+            <h3>Winter Bingo</h3>
+            <div class="muted">Complete your winter bingo card.</div>
+        </div>
+
+        <div class="competition-card" onclick="comingSoon()">
+            <div class="competition-icon">📊</div>
+            <h3>Leaderboards</h3>
+            <div class="muted">See competition standings.</div>
+        </div>
+
+    </section>
+
+    <section class="weekly-card">
+
+        <h2>Weekly Activity</h2>
+
+        <div class="week-grid">
+            <div class="day"><div class="activity-bar"></div>Mon</div>
+            <div class="day"><div class="activity-bar"></div>Tue</div>
+            <div class="day"><div class="activity-bar"></div>Wed</div>
+            <div class="day"><div class="activity-bar"></div>Thu</div>
+            <div class="day"><div class="activity-bar"></div>Fri</div>
+            <div class="day"><div class="activity-bar"></div>Sat</div>
+            <div class="day"><div class="activity-bar"></div>Sun</div>
+        </div>
+
+        <div class="muted">
+            Activity tracking coming soon.
+        </div>
+
+    </section>
+
+</main>
+
+<p id="loadingMessage" style="text-align:center; padding:30px;">
+    Loading your dashboard...
+</p>
+
+<nav class="bottom-nav">
+    <button class="active" onclick="window.scrollTo(0,0)">
+        <span>⌂</span>Home
+    </button>
+
+    <button onclick="comingSoon()">
+        <span>👥</span>Team
+    </button>
+
+    <button onclick="comingSoon()">
+        <span>🏆</span>Standings
+    </button>
+
+    <button onclick="comingSoon()">
+        <span>👤</span>Profile
+    </button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+
+    function comingSoon() {
+        alert("This feature is coming soon!");
+    }
+
+    async function loadDashboard() {
+
+        const { data: { session }, error: sessionError } =
+            await db.auth.getSession();
+
+        if (sessionError || !session) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        const { data: player, error } =
+            await db.from("players")
+                .select("id, display_name, nickname, team_id, role")
+                .eq("user_id", session.user.id)
+                .single();
+
+        if (error || !player) {
+            document.getElementById("loadingMessage")
+                .textContent = "Unable to load your player profile.";
+            return;
+        }
+
+        const name = player.nickname || player.display_name;
+
+        document.getElementById("welcomeName")
+            .textContent = "Welcome, " + name + "!";
+
+        document.getElementById("avatar")
+            .textContent = name.charAt(0).toUpperCase();
+
+        document.getElementById("playerDetails")
+            .textContent = player.role === "admin"
+                ? "Administrator"
+                : "Winter Rush Competitor";
+
+        const today = new Date().toLocaleDateString("en-CA", {
+            timeZone: "America/Phoenix"
+        });
+
+        const start = Date.parse("2026-12-01");
+        const end = Date.parse("2027-01-15");
+        const current = Date.parse(today);
+
+        let weekText;
+
+        if (current < start) {
+            weekText = "Competition begins December 1";
+        } else if (current > end) {
+            weekText = "Competition complete";
+        } else {
+            const week = Math.floor(
+                (current - start) / 604800000
+            ) + 1;
+
+            weekText = "Week " + week +
+                " · Winter Rush Championship";
+        }
+
+        document.getElementById("competitionWeek")
+            .textContent = weekText;
+
+        document.getElementById("loadingMessage").hidden = true;
+        document.getElementById("dashboard").hidden = false;
+    }
+
+    document.getElementById("logoutButton")
+        .addEventListener("click", async function () {
+
+            const { error } = await db.auth.signOut();
+
+            if (error) {
+                alert("Unable to log out. Please try again.");
+                return;
+            }
+
+            window.location.replace("login.html");
+        });
+
+    loadDashboard();
+
+</script>
+
+</body>
+</html>

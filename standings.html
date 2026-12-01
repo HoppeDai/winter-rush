@@ -320,10 +320,15 @@
         <button class="tab" id="passingTab" onclick="switchTab('passing')">Passing Mania</button>
 
         <button class="tab" id="bingoTab" onclick="switchTab('bingo')">Winter Bingo</button>
-        <button class="tab" disabled>Rush Mafia</button>
+        <button class="tab" id="mafiaTab" onclick="switchTab('mafia')">Rush Mafia</button>
 
     </div>
 
+    <section id="mafiaFilter" hidden style="margin-bottom:20px">
+        <label for="mafiaWeek" class="muted">Competition week</label>
+        <select id="mafiaWeek" class="refresh-button" style="margin-left:8px;max-width:100%"><option value="">Overall</option></select>
+        <p class="muted" id="mafiaWeekNote">Hidden-feedback puzzle scores appear after their deadlines.</p>
+    </section>
     <section class="summary-grid">
 
         <div class="summary-card">
@@ -345,6 +350,9 @@
 
     <section class="summary-card" id="passingBonusSummary" hidden style="margin-bottom: 20px;"><div class="muted">Total Team Cup bonuses earned through passing</div><div class="summary-value" id="passingBonusTotal">—</div><p class="muted">100 points per qualifying day, maximum 300 per player per competition week. Personal passing points are unlimited.</p></section>
     <section class="summary-card" id="bingoBonusSummary" hidden style="margin-bottom:20px"><div class="muted">Total Team Cup bonuses earned through Bingo</div><div class="summary-value" id="bingoBonusTotal">—</div><p class="muted">Weekly maximum: 500 personal points and 400 Team Cup points.</p></section>
+    <section class="summary-card" id="mafiaBonusSummary" hidden style="margin-bottom:20px">
+        <div class="muted">Total Team Cup points earned through Rush Mafia</div><div class="summary-value" id="mafiaBonusTotal">—</div>
+    </section>
     <section class="team-card my-team"
     id="personalStanding" hidden>
 
@@ -369,6 +377,7 @@
 
     </div>
 
+<p class="muted" id="myMafiaBonus" hidden></p>
 </section>
     <div class="section-header">
 
@@ -659,13 +668,18 @@ async function switchTab(tab) {
     }
 
     currentTab = tab;
+    document.getElementById("myMafiaBonus").hidden = tab !== "mafia";
+    document.getElementById("mafiaTab").classList.toggle("active", tab === "mafia");
+    document.getElementById("mafiaFilter").hidden = tab !== "mafia";
+    document.getElementById("mafiaBonusSummary").hidden = tab !== "mafia";
+    document.getElementById("mafiaBonusTotal").textContent = "—";
     document.getElementById("bingoTab").classList.toggle("active", tab === "bingo");
     document.getElementById("bingoBonusSummary").hidden = tab !== "bingo";
     document.getElementById("bingoBonusTotal").textContent = "—";
     document.getElementById("passingTab").classList.toggle("active", tab === "passing");
     document.getElementById("passingBonusSummary").hidden = tab !== "passing";
-    document.getElementById("pointsSummaryLabel").textContent = tab === "bingo" ? "Bingo Points" : tab === "passing" ? "Passing Points" : "Total Points";
-    document.getElementById("myActivitiesLabel").textContent = tab === "bingo" ? "Completed Squares" : tab === "passing" ? "Accurate Passes" : "Activities";
+    document.getElementById("pointsSummaryLabel").textContent = tab === "mafia" ? "Mafia Points" : tab === "bingo" ? "Bingo Points" : tab === "passing" ? "Passing Points" : "Total Points";
+    document.getElementById("myActivitiesLabel").textContent = tab === "mafia" ? "Puzzles Completed" : tab === "bingo" ? "Completed Squares" : tab === "passing" ? "Accurate Passes" : "Activities";
     for (const id of ["totalTeams", "totalPoints", "totalActivities", "passingBonusTotal"]) document.getElementById(id).textContent = "—";
     document.getElementById("leaderboard").textContent = "Loading standings...";
     document.getElementById("lastUpdated").textContent = "";
@@ -687,7 +701,8 @@ async function switchTab(tab) {
         individual: "Players",
         partner: "Partner Groups",
         passing: "Players",
-        bingo: "Players"
+        bingo: "Players",
+        mafia: "Players"
     };
 
     const titles = {
@@ -695,7 +710,8 @@ async function switchTab(tab) {
         individual: "Top 5 Players",
         partner: "Top 5 Partner Groups",
         passing: "Top 5 Passers",
-        bingo: "Top 5 Bingo Players"
+        bingo: "Top 5 Bingo Players",
+        mafia: "Top 5 Rush Mafia Players"
     };
 
     document.getElementById("summaryLabel")
@@ -705,7 +721,7 @@ async function switchTab(tab) {
         .textContent = titles[tab];
 
     document.getElementById("activitySummaryLabel").textContent =
-        tab === "bingo" ? "Completed Squares" : tab === "passing" ? "Accurate Passes" : tab === "partner" ? "Planned Activities" : "Activities Logged";
+        tab === "mafia" ? "Puzzles Completed" : tab === "bingo" ? "Completed Squares" : tab === "passing" ? "Accurate Passes" : tab === "partner" ? "Planned Activities" : "Activities Logged";
 
     await refreshCurrentTab();
 
@@ -718,6 +734,8 @@ async function refreshCurrentTab() {
 
         await loadIndividualLeaderboard();
 
+    } else if (currentTab === "mafia") {
+        await loadMafiaLeaderboard();
     } else if (currentTab === "bingo") {
         await loadBingoLeaderboard();
     } else if (currentTab === "passing") {
@@ -901,6 +919,12 @@ function renderIndividual(player, highestScore, leaderboard, unit = "activities"
 
     details.appendChild(name);
     details.appendChild(info);
+    if (player.mafia_bonus !== undefined) {
+        const bonus = document.createElement("div");
+        bonus.className = "muted";
+        bonus.textContent = formatPoints(player.mafia_bonus) + " Team Cup pts";
+        details.appendChild(bonus);
+    }
 
     if (isMe) {
 
@@ -1098,6 +1122,65 @@ async function loadBingoLeaderboard() {
         button.textContent = "↻ Refresh";
     }
 }
+
+let mafiaWeeksLoaded = false;
+async function loadMafiaLeaderboard() {
+    const leaderboard = document.getElementById("leaderboard");
+    const button = document.getElementById("refreshButton");
+    const select = document.getElementById("mafiaWeek");
+    button.disabled = true;
+    select.disabled = true;
+    button.textContent = "Refreshing...";
+    leaderboard.textContent = "Loading standings...";
+    document.getElementById("personalStanding").hidden = true;
+    for (const id of ["totalTeams","totalPoints","totalActivities","mafiaBonusTotal"]) document.getElementById(id).textContent = "—";
+    try {
+        if (!mafiaWeeksLoaded) {
+            const {data, error} = await db.rpc("get_mafia_puzzles");
+            if (error) throw error;
+            for (const week of data.weeks || []) {
+                const option = document.createElement("option");
+                option.value = String(week.week_id);
+                option.textContent = "Week " + week.week_number + " · " + week.start_date + " – " + week.end_date;
+                select.appendChild(option);
+            }
+            mafiaWeeksLoaded = true;
+        }
+        const {data, error} = await db.rpc("get_mafia_leaderboard", {p_week_id: select.value ? Number(select.value) : null});
+        if (error) throw error;
+        const players = data || [];
+        const sum = key => formatPoints(players.reduce((n,p) => n + Number(p[key] || 0), 0));
+        document.getElementById("totalTeams").textContent = players.length;
+        document.getElementById("totalPoints").textContent = sum("personal_points");
+        document.getElementById("totalActivities").textContent = sum("puzzles_completed");
+        document.getElementById("mafiaBonusTotal").textContent = sum("team_bonus_points");
+        const me = players.find(p => String(p.player_id) === String(myPlayerId));
+        if (me) {
+            document.getElementById("personalStanding").hidden = false;
+            document.getElementById("myRank").textContent = "#" + me.mafia_rank;
+            document.getElementById("myPoints").textContent = formatPoints(me.personal_points);
+            document.getElementById("myActivities").textContent = formatPoints(me.puzzles_completed);
+            document.getElementById("myMafiaBonus").textContent = formatPoints(me.team_bonus_points) + " Team Cup points contributed";
+        }
+        leaderboard.replaceChildren();
+        const top = players.filter(p => Number(p.personal_points) > 0).slice(0,5);
+        if (!top.length) leaderboard.textContent = "No visible Rush Mafia points yet. Hidden scores appear after the deadline.";
+        const highest = Number(top[0]?.personal_points || 0);
+        top.forEach(p => renderIndividual({...p, personal_rank:p.mafia_rank, activity_count:p.puzzles_completed, mafia_bonus:p.team_bonus_points}, highest, leaderboard, "puzzles completed"));
+        document.getElementById("lastUpdated").textContent = "Last refreshed: " + new Date().toLocaleString("en-US", {timeZone:"America/Phoenix"}) + " (Arizona time)";
+    } catch (error) {
+        console.error(error);
+        leaderboard.textContent = "Unable to load Rush Mafia standings: " + error.message;
+    } finally {
+        button.disabled = false;
+        select.disabled = false;
+        button.textContent = "↻ Refresh";
+    }
+}
+document.getElementById("mafiaWeek").addEventListener("change", () => { if (currentTab === "mafia") loadMafiaLeaderboard(); });
+setInterval(() => {
+    if (currentTab === "mafia" && !document.hidden && !document.getElementById("refreshButton").disabled) loadMafiaLeaderboard();
+}, 60000);
 
 document.getElementById("refreshButton")
     .addEventListener("click", refreshCurrentTab);

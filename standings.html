@@ -305,9 +305,11 @@
 
     <div class="tabs">
 
-        <button class="tab active">Team Cup</button>
+        <button class="tab active" id="teamTab"
+            onclick="switchTab('team')">Team Cup</button>
 
-        <button class="tab" disabled>Individual</button>
+        <button class="tab" id="individualTab"
+            onclick="switchTab('individual')">Individual</button>
 
         <button class="tab" disabled>Partner Cup</button>
 
@@ -320,7 +322,7 @@
     <section class="summary-grid">
 
         <div class="summary-card">
-            <div class="muted">Teams</div>
+            <div class="muted" id="summaryLabel">Teams</div>
             <div class="summary-value" id="totalTeams">—</div>
         </div>
 
@@ -336,9 +338,34 @@
 
     </section>
 
+    <section class="team-card my-team"
+    id="personalStanding" hidden>
+
+    <div class="muted">YOUR PERSONAL STANDING</div>
+
+    <div class="summary-grid" style="margin: 15px 0 0;">
+
+        <div>
+            <div class="muted">Rank</div>
+            <div class="summary-value" id="myRank">—</div>
+        </div>
+
+        <div>
+            <div class="muted">Points</div>
+            <div class="summary-value" id="myPoints">—</div>
+        </div>
+
+        <div>
+            <div class="muted">Activities</div>
+            <div class="summary-value" id="myActivities">—</div>
+        </div>
+
+    </div>
+
+</section>
     <div class="section-header">
 
-        <h2>Team Cup Standings</h2>
+        <h2 id="leaderboardTitle">Team Cup Standings</h2>
 
         <button class="refresh-button" id="refreshButton">
             ↻ Refresh
@@ -362,6 +389,8 @@
 <script>
 
     let myTeamId = null;
+    let myPlayerId = null;
+    let currentTab = "team";
 
     function formatPoints(value) {
 
@@ -385,13 +414,14 @@
 
                 const { data: player } =
                     await db.from("players")
-                        .select("team_id")
+                        .select("id, team_id")
                         .eq("user_id", session.user.id)
                         .single();
 
                 if (player) {
 
                     myTeamId = player.team_id;
+                    myPlayerId = player.id;
 
                     const backLink =
                         document.getElementById("backLink");
@@ -607,8 +637,281 @@
     }
 
 
-    document.getElementById("refreshButton")
-        .addEventListener("click", loadLeaderboard);
+    
+async function switchTab(tab) {
+
+    if (document.getElementById("refreshButton").disabled) {
+        return;
+    }
+
+    if (tab === "individual" && myPlayerId === null) {
+
+        alert("Log in to view individual standings.");
+        return;
+
+    }
+
+    currentTab = tab;
+
+    document.getElementById("teamTab")
+        .classList.toggle("active", tab === "team");
+
+    document.getElementById("individualTab")
+        .classList.toggle("active", tab === "individual");
+
+    document.getElementById("personalStanding")
+        .hidden = true;
+
+    document.getElementById("summaryLabel")
+        .textContent = tab === "team"
+            ? "Teams" : "Players";
+
+    document.getElementById("leaderboardTitle")
+        .textContent = tab === "team"
+            ? "Team Cup Standings" : "Top 5 Players";
+
+    await refreshCurrentTab();
+
+}
+
+
+async function refreshCurrentTab() {
+
+    if (currentTab === "individual") {
+
+        await loadIndividualLeaderboard();
+
+    } else {
+
+        await loadLeaderboard();
+
+    }
+
+}
+
+
+async function loadIndividualLeaderboard() {
+
+    const leaderboard =
+        document.getElementById("leaderboard");
+
+    const refreshButton =
+        document.getElementById("refreshButton");
+
+    refreshButton.disabled = true;
+    refreshButton.textContent = "Refreshing...";
+
+    try {
+
+        const { data: players, error } =
+            await db.rpc("get_individual_leaderboard");
+
+        if (error) throw error;
+
+        const totalPoints = players.reduce(
+            (sum, player) =>
+                sum + Number(player.personal_points || 0), 0
+        );
+
+        const totalActivities = players.reduce(
+            (sum, player) =>
+                sum + Number(player.activity_count || 0), 0
+        );
+
+        document.getElementById("totalTeams")
+            .textContent = players.length;
+
+        document.getElementById("totalPoints")
+            .textContent = formatPoints(totalPoints);
+
+        document.getElementById("totalActivities")
+            .textContent = formatPoints(totalActivities);
+
+
+        // Show the logged-in player's standing
+
+        const me = players.find(player =>
+            String(player.player_id) === String(myPlayerId)
+        );
+
+        if (me) {
+
+            document.getElementById("personalStanding")
+                .hidden = false;
+
+            document.getElementById("myRank")
+                .textContent = "#" + me.personal_rank;
+
+            document.getElementById("myPoints")
+                .textContent = formatPoints(me.personal_points);
+
+            document.getElementById("myActivities")
+                .textContent = formatPoints(me.activity_count);
+
+        }
+
+
+        // Display the top five players
+
+        leaderboard.innerHTML = "";
+
+        const topPlayers = players
+            .filter(player => Number(player.personal_points) > 0)
+            .slice(0, 5);
+
+        if (!topPlayers.length) {
+
+            leaderboard.textContent =
+                "No points earned yet. Be the first to log an activity!";
+
+        } else {
+
+            const highestScore = Number(
+                topPlayers[0].personal_points
+            );
+
+            topPlayers.forEach(player => {
+
+                renderIndividual(
+                    player,
+                    highestScore,
+                    leaderboard
+                );
+
+            });
+
+        }
+
+        document.getElementById("lastUpdated")
+            .textContent =
+                "Last refreshed: " +
+                new Date().toLocaleString("en-US", {
+                    timeZone: "America/Phoenix"
+                }) + " (Arizona time)";
+
+    } catch (error) {
+
+        console.error(error);
+
+        leaderboard.textContent =
+            "Unable to load individual standings: " +
+            error.message;
+
+        document.getElementById("personalStanding")
+            .hidden = true;
+
+    } finally {
+
+        refreshButton.disabled = false;
+        refreshButton.textContent = "↻ Refresh";
+
+    }
+
+}
+
+
+function renderIndividual(player, highestScore, leaderboard) {
+
+    const card = document.createElement("div");
+    card.className = "team-card";
+
+    const isMe =
+        String(player.player_id) === String(myPlayerId);
+
+    if (isMe) card.classList.add("my-team");
+
+    const row = document.createElement("div");
+    row.className = "team-row";
+
+    const rank = document.createElement("div");
+    rank.className = "rank";
+    rank.textContent = "#" + player.personal_rank;
+
+    const position = Number(player.personal_rank);
+
+    if (position === 1) rank.classList.add("first");
+    if (position === 2) rank.classList.add("second");
+    if (position === 3) rank.classList.add("third");
+
+    const displayName =
+        player.nickname || player.display_name;
+
+    const avatar = document.createElement("div");
+    avatar.className = "team-avatar";
+    avatar.textContent =
+        displayName.charAt(0).toUpperCase();
+
+    const details = document.createElement("div");
+    details.className = "team-details";
+
+    const name = document.createElement("div");
+    name.className = "team-name";
+    name.textContent = displayName;
+
+    const info = document.createElement("div");
+    info.className = "muted";
+    info.textContent =
+        player.team_name + " · " +
+        player.activity_count + " activities";
+
+    details.appendChild(name);
+    details.appendChild(info);
+
+    if (isMe) {
+
+        const label = document.createElement("div");
+        label.className = "your-team-label";
+        label.textContent = "YOU";
+
+        details.appendChild(label);
+
+    }
+
+    const score = document.createElement("div");
+    score.className = "team-score";
+
+    const points = document.createElement("div");
+    points.className = "points";
+    points.textContent =
+        formatPoints(player.personal_points);
+
+    const pointsLabel = document.createElement("div");
+    pointsLabel.className = "muted";
+    pointsLabel.textContent = "points";
+
+    score.appendChild(points);
+    score.appendChild(pointsLabel);
+
+    row.appendChild(rank);
+    row.appendChild(avatar);
+    row.appendChild(details);
+    row.appendChild(score);
+
+    const track = document.createElement("div");
+    track.className = "progress-track";
+
+    const fill = document.createElement("div");
+    fill.className = "progress-fill";
+
+    const percentage = highestScore > 0
+        ? Number(player.personal_points) / highestScore * 100
+        : 0;
+
+    fill.style.width = percentage + "%";
+
+    track.appendChild(fill);
+
+    card.appendChild(row);
+    card.appendChild(track);
+
+    leaderboard.appendChild(card);
+
+}
+
+
+document.getElementById("refreshButton")
+    .addEventListener("click", refreshCurrentTab);
+
 
     initialize();
 

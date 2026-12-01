@@ -319,6 +319,7 @@
 
         <button class="tab" id="passingTab" onclick="switchTab('passing')">Passing Mania</button>
 
+        <button class="tab" id="bingoTab" onclick="switchTab('bingo')">Winter Bingo</button>
         <button class="tab" disabled>Rush Mafia</button>
 
     </div>
@@ -343,6 +344,7 @@
     </section>
 
     <section class="summary-card" id="passingBonusSummary" hidden style="margin-bottom: 20px;"><div class="muted">Total Team Cup bonuses earned through passing</div><div class="summary-value" id="passingBonusTotal">—</div><p class="muted">100 points per qualifying day, maximum 300 per player per competition week. Personal passing points are unlimited.</p></section>
+    <section class="summary-card" id="bingoBonusSummary" hidden style="margin-bottom:20px"><div class="muted">Total Team Cup bonuses earned through Bingo</div><div class="summary-value" id="bingoBonusTotal">—</div><p class="muted">Weekly maximum: 500 personal points and 400 Team Cup points.</p></section>
     <section class="team-card my-team"
     id="personalStanding" hidden>
 
@@ -657,10 +659,13 @@ async function switchTab(tab) {
     }
 
     currentTab = tab;
+    document.getElementById("bingoTab").classList.toggle("active", tab === "bingo");
+    document.getElementById("bingoBonusSummary").hidden = tab !== "bingo";
+    document.getElementById("bingoBonusTotal").textContent = "—";
     document.getElementById("passingTab").classList.toggle("active", tab === "passing");
     document.getElementById("passingBonusSummary").hidden = tab !== "passing";
-    document.getElementById("pointsSummaryLabel").textContent = tab === "passing" ? "Passing Points" : "Total Points";
-    document.getElementById("myActivitiesLabel").textContent = tab === "passing" ? "Accurate Passes" : "Activities";
+    document.getElementById("pointsSummaryLabel").textContent = tab === "bingo" ? "Bingo Points" : tab === "passing" ? "Passing Points" : "Total Points";
+    document.getElementById("myActivitiesLabel").textContent = tab === "bingo" ? "Completed Squares" : tab === "passing" ? "Accurate Passes" : "Activities";
     for (const id of ["totalTeams", "totalPoints", "totalActivities", "passingBonusTotal"]) document.getElementById(id).textContent = "—";
     document.getElementById("leaderboard").textContent = "Loading standings...";
     document.getElementById("lastUpdated").textContent = "";
@@ -681,14 +686,16 @@ async function switchTab(tab) {
         team: "Teams",
         individual: "Players",
         partner: "Partner Groups",
-        passing: "Players"
+        passing: "Players",
+        bingo: "Players"
     };
 
     const titles = {
         team: "Team Cup Standings",
         individual: "Top 5 Players",
         partner: "Top 5 Partner Groups",
-        passing: "Top 5 Passers"
+        passing: "Top 5 Passers",
+        bingo: "Top 5 Bingo Players"
     };
 
     document.getElementById("summaryLabel")
@@ -698,7 +705,7 @@ async function switchTab(tab) {
         .textContent = titles[tab];
 
     document.getElementById("activitySummaryLabel").textContent =
-        tab === "passing" ? "Accurate Passes" : tab === "partner" ? "Planned Activities" : "Activities Logged";
+        tab === "bingo" ? "Completed Squares" : tab === "passing" ? "Accurate Passes" : tab === "partner" ? "Planned Activities" : "Activities Logged";
 
     await refreshCurrentTab();
 
@@ -711,6 +718,8 @@ async function refreshCurrentTab() {
 
         await loadIndividualLeaderboard();
 
+    } else if (currentTab === "bingo") {
+        await loadBingoLeaderboard();
     } else if (currentTab === "passing") {
         await loadPassingLeaderboard();
     } else if (currentTab === "partner") {
@@ -1046,6 +1055,43 @@ async function loadPassingLeaderboard() {
     } catch (error) {
         console.error(error);
         leaderboard.textContent = "Unable to load Passing Mania standings: " + error.message;
+        document.getElementById("personalStanding").hidden = true;
+    } finally {
+        button.disabled = false;
+        button.textContent = "↻ Refresh";
+    }
+}
+
+async function loadBingoLeaderboard() {
+    const leaderboard = document.getElementById("leaderboard");
+    const button = document.getElementById("refreshButton");
+    button.disabled = true;
+    button.textContent = "Refreshing...";
+    try {
+        const {data, error} = await db.rpc("get_bingo_leaderboard", {p_week_id: null});
+        if (error) throw error;
+        const players = data || [];
+        const sum = key => formatPoints(players.reduce((n,p) => n + Number(p[key] || 0), 0));
+        document.getElementById("totalTeams").textContent = players.length;
+        document.getElementById("totalPoints").textContent = sum("personal_points");
+        document.getElementById("totalActivities").textContent = sum("completed_squares");
+        document.getElementById("bingoBonusTotal").textContent = sum("team_bonus_points");
+        const me = players.find(p => String(p.player_id) === String(myPlayerId));
+        document.getElementById("personalStanding").hidden = !me;
+        if (me) {
+            document.getElementById("myRank").textContent = "#" + me.bingo_rank;
+            document.getElementById("myPoints").textContent = formatPoints(me.personal_points);
+            document.getElementById("myActivities").textContent = formatPoints(me.completed_squares);
+        }
+        leaderboard.replaceChildren();
+        const top = players.filter(p => Number(p.personal_points) > 0).slice(0,5);
+        if (!top.length) leaderboard.textContent = "No Bingo points yet. Complete a square to get started!";
+        const highest = Number(top[0]?.personal_points || 0);
+        top.forEach(p => renderIndividual({...p, personal_rank:p.bingo_rank, personal_points:p.personal_points, activity_count:p.completed_squares}, highest, leaderboard, "completed squares"));
+        document.getElementById("lastUpdated").textContent = "Last refreshed: " + new Date().toLocaleString("en-US", {timeZone:"America/Phoenix"}) + " (Arizona time)";
+    } catch (error) {
+        console.error(error);
+        leaderboard.textContent = "Unable to load Winter Bingo standings: " + error.message;
         document.getElementById("personalStanding").hidden = true;
     } finally {
         button.disabled = false;

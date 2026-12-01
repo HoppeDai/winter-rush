@@ -499,6 +499,47 @@
 
     loadDashboard();
 
+    async function loadDashboardStats() {
+
+    try {
+
+        const { data, error } =
+            await db.rpc("get_dashboard_stats");
+
+        if (error) throw error;
+
+        const format = value =>
+            Number(value || 0).toLocaleString("en-US", {
+                maximumFractionDigits: 2
+            });
+
+        document.getElementById("personalPoints")
+            .textContent = format(data.personal_points);
+
+        document.getElementById("teamRank")
+            .textContent = "#" + data.team_rank;
+
+        document.getElementById("teamRankDetail")
+            .textContent = "Out of " + data.team_count + " teams";
+
+        document.getElementById("personalRank")
+            .textContent = "#" + data.personal_rank;
+
+        document.getElementById("personalRankDetail")
+            .textContent = "Out of " + data.player_count + " players";
+
+        document.getElementById("teamPoints")
+            .textContent = format(data.team_points);
+
+        document.getElementById("activityCount")
+            .textContent = format(data.activity_count);
+
+    } catch (error) {
+
+        console.error("Dashboard statistics:", error);
+
+    }
+}
 </script>
 
 </body>

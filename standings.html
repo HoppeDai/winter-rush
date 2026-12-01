@@ -1,0 +1,618 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Standings | Winter Rush</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0d1726;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .standings-nav {
+            background: #152438;
+            border-bottom: 1px solid #30465e;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand {
+            color: #9bd8ff;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        .back-link {
+            color: #9bd8ff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .standings-container {
+            max-width: 1000px;
+            margin: auto;
+            padding: 35px 24px 70px;
+        }
+
+        h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .muted {
+            color: #a8bbd0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin: 28px 0;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab {
+            flex: 1;
+            background: #152438;
+            color: #a8bbd0;
+            border: 1px solid #30465e;
+            border-radius: 9px;
+            padding: 14px 20px;
+            font-size: 15px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .tab.active {
+            background: #9bd8ff;
+            color: #0d1726;
+            font-weight: bold;
+        }
+
+        .tab:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .summary-card {
+            background: #152438;
+            border: 1px solid #30465e;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .summary-value {
+            color: #9bd8ff;
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .team-card {
+            background: #152438;
+            border: 1px solid #30465e;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        .team-card.my-team {
+            border: 2px solid #9bd8ff;
+        }
+
+        .team-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .rank {
+            font-size: 25px;
+            font-weight: bold;
+            color: #a8bbd0;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .rank.first {
+            color: #f4cd65;
+        }
+
+        .rank.second {
+            color: #cbd5e1;
+        }
+
+        .rank.third {
+            color: #cd956c;
+        }
+
+        .team-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #304e68;
+            color: #9bd8ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .team-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .team-name {
+            font-size: 21px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .your-team-label {
+            color: #9bd8ff;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .team-score {
+            text-align: right;
+        }
+
+        .points {
+            color: #9bd8ff;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .progress-track {
+            height: 7px;
+            background: #203951;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 22px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #9bd8ff;
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .refresh-button {
+            background: #203951;
+            color: #9bd8ff;
+            border: 1px solid #30465e;
+            border-radius: 8px;
+            padding: 10px 16px;
+            cursor: pointer;
+        }
+
+        .refresh-button:disabled {
+            opacity: 0.5;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 600px) {
+
+            .standings-container {
+                padding: 20px 15px 50px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .brand {
+                font-size: 15px;
+                letter-spacing: 1px;
+            }
+
+            .summary-grid {
+                gap: 8px;
+            }
+
+            .summary-card {
+                padding: 14px 10px;
+            }
+
+            .summary-value {
+                font-size: 24px;
+            }
+
+            .team-card {
+                padding: 18px 12px;
+            }
+
+            .team-row {
+                gap: 10px;
+            }
+
+            .team-avatar {
+                width: 42px;
+                height: 42px;
+                font-size: 18px;
+            }
+
+            .team-name {
+                font-size: 17px;
+            }
+
+            .rank {
+                font-size: 19px;
+                min-width: 30px;
+            }
+
+            .points {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="standings-nav">
+
+    <div class="brand">❄ WINTER RUSH</div>
+
+    <a class="back-link" id="backLink" href="index.html">
+        ← Home
+    </a>
+
+</header>
+
+<main class="standings-container">
+
+    <h1>🏆 Leaderboards</h1>
+
+    <p class="muted">
+        Winter Rush Championship standings
+    </p>
+
+    <div class="tabs">
+
+        <button class="tab active">Team Cup</button>
+
+        <button class="tab" disabled>Individual</button>
+
+        <button class="tab" disabled>Partner Cup</button>
+
+        <button class="tab" disabled>Passing Mania</button>
+
+        <button class="tab" disabled>Rush Mafia</button>
+
+    </div>
+
+    <section class="summary-grid">
+
+        <div class="summary-card">
+            <div class="muted">Teams</div>
+            <div class="summary-value" id="totalTeams">—</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="muted">Total Points</div>
+            <div class="summary-value" id="totalPoints">—</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="muted">Activities Logged</div>
+            <div class="summary-value" id="totalActivities">—</div>
+        </div>
+
+    </section>
+
+    <div class="section-header">
+
+        <h2>Team Cup Standings</h2>
+
+        <button class="refresh-button" id="refreshButton">
+            ↻ Refresh
+        </button>
+
+    </div>
+
+    <div id="leaderboard">
+
+        <p class="muted">Loading standings...</p>
+
+    </div>
+
+    <p class="muted" id="lastUpdated"></p>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+
+    let myTeamId = null;
+
+    function formatPoints(value) {
+
+        return Number(value || 0).toLocaleString("en-US", {
+            maximumFractionDigits: 2
+        });
+
+    }
+
+
+    // Identify logged-in player's team
+
+    async function initialize() {
+
+        try {
+
+            const { data: { session } } =
+                await db.auth.getSession();
+
+            if (session) {
+
+                const { data: player } =
+                    await db.from("players")
+                        .select("team_id")
+                        .eq("user_id", session.user.id)
+                        .single();
+
+                if (player) {
+
+                    myTeamId = player.team_id;
+
+                    const backLink =
+                        document.getElementById("backLink");
+
+                    backLink.href = "dashboard.html";
+                    backLink.textContent = "← Dashboard";
+
+                }
+
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
+
+        await loadLeaderboard();
+
+    }
+
+
+    // Retrieve team standings
+
+    async function loadLeaderboard() {
+
+        const leaderboard =
+            document.getElementById("leaderboard");
+
+        const refreshButton =
+            document.getElementById("refreshButton");
+
+        refreshButton.disabled = true;
+        refreshButton.textContent = "Refreshing...";
+
+        try {
+
+            const { data: teams, error } =
+                await db.rpc("get_team_leaderboard");
+
+            if (error) throw error;
+
+            const totalPoints = teams.reduce(
+                (sum, team) =>
+                    sum + Number(team.team_points || 0), 0
+            );
+
+            const totalActivities = teams.reduce(
+                (sum, team) =>
+                    sum + Number(team.activity_count || 0), 0
+            );
+
+            document.getElementById("totalTeams")
+                .textContent = teams.length;
+
+            document.getElementById("totalPoints")
+                .textContent = formatPoints(totalPoints);
+
+            document.getElementById("totalActivities")
+                .textContent = formatPoints(totalActivities);
+
+            leaderboard.innerHTML = "";
+
+            if (!teams.length) {
+
+                leaderboard.textContent =
+                    "No teams found.";
+
+                return;
+
+            }
+
+            const highestScore = Math.max(
+                0,
+                ...teams.map(team => Number(team.team_points))
+            );
+
+            teams.forEach(team => {
+
+                renderTeam(team, highestScore, leaderboard);
+
+            });
+
+            document.getElementById("lastUpdated")
+                .textContent =
+                    "Last refreshed: " +
+                    new Date().toLocaleString("en-US", {
+                        timeZone: "America/Phoenix"
+                    }) + " (Arizona time)";
+
+        } catch (error) {
+
+            console.error(error);
+
+            leaderboard.textContent =
+                "Unable to load standings: " + error.message;
+
+        } finally {
+
+            refreshButton.disabled = false;
+            refreshButton.textContent = "↻ Refresh";
+
+        }
+
+    }
+
+
+    // Build each team card
+
+    function renderTeam(team, highestScore, leaderboard) {
+
+        const card = document.createElement("div");
+        card.className = "team-card";
+
+        const isMyTeam = myTeamId !== null &&
+            String(team.team_id) === String(myTeamId);
+
+        if (isMyTeam) {
+
+            card.classList.add("my-team");
+
+        }
+
+        const row = document.createElement("div");
+        row.className = "team-row";
+
+        const rank = document.createElement("div");
+        rank.className = "rank";
+
+        const position = Number(team.team_rank);
+
+        rank.textContent = "#" + position;
+
+        if (position === 1) rank.classList.add("first");
+        if (position === 2) rank.classList.add("second");
+        if (position === 3) rank.classList.add("third");
+
+        const avatar = document.createElement("div");
+        avatar.className = "team-avatar";
+
+        avatar.textContent = team.team_name
+            .split(" ")
+            .map(word => word.charAt(0))
+            .join("")
+            .slice(0, 2)
+            .toUpperCase();
+
+        const details = document.createElement("div");
+        details.className = "team-details";
+
+        const name = document.createElement("div");
+        name.className = "team-name";
+        name.textContent = team.team_name;
+
+        const info = document.createElement("div");
+        info.className = "muted";
+
+        info.textContent =
+            team.player_count + " players · " +
+            team.activity_count + " activities";
+
+        details.appendChild(name);
+        details.appendChild(info);
+
+        if (isMyTeam) {
+
+            const label = document.createElement("div");
+            label.className = "your-team-label";
+            label.textContent = "YOUR TEAM";
+
+            details.appendChild(label);
+
+        }
+
+        const score = document.createElement("div");
+        score.className = "team-score";
+
+        const points = document.createElement("div");
+        points.className = "points";
+        points.textContent = formatPoints(team.team_points);
+
+        const pointsLabel = document.createElement("div");
+        pointsLabel.className = "muted";
+        pointsLabel.textContent = "points";
+
+        score.appendChild(points);
+        score.appendChild(pointsLabel);
+
+        row.appendChild(rank);
+        row.appendChild(avatar);
+        row.appendChild(details);
+        row.appendChild(score);
+
+        const track = document.createElement("div");
+        track.className = "progress-track";
+
+        const fill = document.createElement("div");
+        fill.className = "progress-fill";
+
+        const percentage = highestScore > 0
+            ? Number(team.team_points) / highestScore * 100
+            : 0;
+
+        fill.style.width = percentage + "%";
+
+        track.appendChild(fill);
+
+        card.appendChild(row);
+        card.appendChild(track);
+
+        leaderboard.appendChild(card);
+
+    }
+
+
+    document.getElementById("refreshButton")
+        .addEventListener("click", loadLeaderboard);
+
+    initialize();
+
+</script>
+
+</body>
+</html>

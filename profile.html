@@ -212,6 +212,91 @@
                 font-size: 25px;
             }
         }
+
+        
+[hidden] {
+    display: none !important;
+}
+
+.edit-form {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #30465e;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    color: #9bd8ff;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    background: #0d1726;
+    border: 1px solid #30465e;
+    border-radius: 8px;
+    color: #f1f5f9;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.cancel-button {
+    background: #203951;
+    color: #9bd8ff;
+    border: 1px solid #30465e;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.edit-button:disabled,
+.cancel-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.save-message {
+    margin-top: 15px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.image-preview {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-top: 12px;
+}
+
+.banner-preview {
+    width: 100%;
+    max-height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-top: 12px;
+}
+
     </style>
 </head>
 
@@ -260,10 +345,132 @@
                 No bio yet.
             </p>
 
-            <button class="edit-button"
-                onclick="alert('Profile editing coming next!')">
-                ✎ Edit Profile
-            </button>
+            
+<button class="edit-button"
+    id="editProfileButton"
+    onclick="openEditor()">
+    ✎ Edit Profile
+</button>
+
+<form class="edit-form" id="editForm" hidden>
+
+    <h2>Customize Your Profile</h2>
+
+    <div class="form-group">
+
+        <label for="nicknameInput">Nickname</label>
+
+        <input type="text"
+            id="nicknameInput"
+            maxlength="30"
+            placeholder="What should we call you?">
+
+    </div>
+
+    <div class="form-group">
+
+        <label for="bioInput">Bio</label>
+
+        <textarea id="bioInput"
+            maxlength="300"
+            placeholder="Tell us a little about yourself!"></textarea>
+
+    </div>
+
+    <div class="form-group">
+
+        <label for="positionInput">Favorite Position</label>
+
+        <select id="positionInput">
+
+            <option value="">Choose a position</option>
+            <option>Prop</option>
+            <option>Hooker</option>
+            <option>Lock</option>
+            <option>Flanker</option>
+            <option>Number 8</option>
+            <option>Scrum-half</option>
+            <option>Fly-half</option>
+            <option>Inside Center</option>
+            <option>Outside Center</option>
+            <option>Wing</option>
+            <option>Fullback</option>
+            <option>Utility Player</option>
+            <option>Anywhere but the Bronco</option>
+
+        </select>
+
+    </div>
+
+    <div class="form-group">
+
+        <label for="goalInput">Winter Break Goal</label>
+
+        <textarea id="goalInput"
+            maxlength="300"
+            placeholder="What do you want to accomplish?"></textarea>
+
+    </div>
+
+    <div class="form-group">
+
+        <label for="avatarInput">Profile Picture</label>
+
+        <input type="file"
+            id="avatarInput"
+            accept="image/jpeg,image/png,image/webp,image/gif">
+
+        <p class="muted">
+            Maximum 5 MB. Goofy pictures encouraged.
+        </p>
+
+        <img id="avatarPreview"
+            class="image-preview"
+            alt="Profile picture preview"
+            hidden>
+
+    </div>
+
+    <div class="form-group">
+
+        <label for="bannerInput">Profile Banner</label>
+
+        <input type="file"
+            id="bannerInput"
+            accept="image/jpeg,image/png,image/webp,image/gif">
+
+        <p class="muted">
+            Maximum 5 MB. Landscape images work best.
+        </p>
+
+        <img id="bannerPreview"
+            class="banner-preview"
+            alt="Banner preview"
+            hidden>
+
+    </div>
+
+    <div class="form-actions">
+
+        <button type="submit"
+            class="edit-button"
+            id="saveProfileButton">
+            Save Changes
+        </button>
+
+        <button type="button"
+            class="cancel-button"
+            id="cancelEditButton"
+            onclick="closeEditor()">
+            Cancel
+        </button>
+
+    </div>
+
+    <p class="save-message" id="saveMessage"></p>
+
+</form>
+
 
         </div>
 
@@ -500,6 +707,334 @@
 
     }
 
+
+    
+function openEditor() {
+
+    if (!currentPlayer) return;
+
+    document.getElementById("nicknameInput")
+        .value = currentPlayer.nickname || "";
+
+    document.getElementById("bioInput")
+        .value = currentPlayer.bio || "";
+
+    document.getElementById("positionInput")
+        .value = currentPlayer.favorite_position || "";
+
+    document.getElementById("goalInput")
+        .value = currentPlayer.personal_goal || "";
+
+    document.getElementById("saveMessage")
+        .textContent = "";
+
+    document.getElementById("editForm")
+        .hidden = false;
+
+    document.getElementById("editProfileButton")
+        .hidden = true;
+
+}
+
+
+function closeEditor() {
+
+    document.getElementById("editForm").reset();
+
+    document.getElementById("editForm")
+        .hidden = true;
+
+    document.getElementById("editProfileButton")
+        .hidden = false;
+
+    clearPreview("avatarPreview");
+    clearPreview("bannerPreview");
+
+    document.getElementById("saveMessage")
+        .textContent = "";
+
+}
+
+
+function clearPreview(previewId) {
+
+    const preview = document.getElementById(previewId);
+
+    if (preview.src.startsWith("blob:")) {
+        URL.revokeObjectURL(preview.src);
+    }
+
+    preview.removeAttribute("src");
+    preview.hidden = true;
+
+}
+
+
+function validateImage(file) {
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+
+        throw new Error(
+            "Please choose a JPG, PNG, WEBP or GIF image."
+        );
+
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+
+        throw new Error(
+            "Images must be smaller than 5 MB."
+        );
+
+    }
+
+}
+
+
+function previewImage(inputId, previewId) {
+
+    const input = document.getElementById(inputId);
+    const preview = document.getElementById(previewId);
+
+    clearPreview(previewId);
+
+    const file = input.files[0];
+
+    if (!file) return;
+
+    try {
+
+        validateImage(file);
+
+        preview.src = URL.createObjectURL(file);
+        preview.hidden = false;
+
+    } catch (error) {
+
+        alert(error.message);
+        input.value = "";
+
+    }
+
+}
+
+
+document.getElementById("avatarInput")
+    .addEventListener("change", function () {
+
+        previewImage("avatarInput", "avatarPreview");
+
+    });
+
+
+document.getElementById("bannerInput")
+    .addEventListener("change", function () {
+
+        previewImage("bannerInput", "bannerPreview");
+
+    });
+
+
+async function uploadProfileImage(file, userId, imageType) {
+
+    validateImage(file);
+
+    const extensions = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+        "image/gif": "gif"
+    };
+
+    const extension = extensions[file.type];
+
+    const filePath =
+        userId + "/" +
+        imageType + "-" +
+        crypto.randomUUID() + "." +
+        extension;
+
+    const { error } = await db.storage
+        .from("player-images")
+        .upload(filePath, file, {
+            contentType: file.type,
+            upsert: false
+        });
+
+    if (error) throw error;
+
+    return filePath;
+
+}
+
+
+async function saveProfile(event) {
+
+    event.preventDefault();
+
+    const saveButton =
+        document.getElementById("saveProfileButton");
+
+    const cancelButton =
+        document.getElementById("cancelEditButton");
+
+    const message =
+        document.getElementById("saveMessage");
+
+    const uploadedPaths = [];
+    const oldPaths = [];
+
+    let profileSaved = false;
+
+    saveButton.disabled = true;
+    cancelButton.disabled = true;
+
+    saveButton.textContent = "Saving...";
+    message.textContent = "";
+
+    try {
+
+        const { data: { user }, error: authError } =
+            await db.auth.getUser();
+
+        if (authError || !user) {
+
+            throw new Error("Please log in again.");
+
+        }
+
+        const updates = {
+
+            nickname: document
+                .getElementById("nicknameInput")
+                .value.trim() || null,
+
+            bio: document
+                .getElementById("bioInput")
+                .value.trim() || null,
+
+            favorite_position: document
+                .getElementById("positionInput")
+                .value || null,
+
+            personal_goal: document
+                .getElementById("goalInput")
+                .value.trim() || null
+
+        };
+
+        const avatarFile =
+            document.getElementById("avatarInput").files[0];
+
+        const bannerFile =
+            document.getElementById("bannerInput").files[0];
+
+        if (avatarFile) {
+
+            updates.avatar_url = await uploadProfileImage(
+                avatarFile,
+                user.id,
+                "avatar"
+            );
+
+            uploadedPaths.push(updates.avatar_url);
+
+            if (currentPlayer.avatar_url) {
+
+                oldPaths.push(currentPlayer.avatar_url);
+
+            }
+
+        }
+
+        if (bannerFile) {
+
+            updates.banner_url = await uploadProfileImage(
+                bannerFile,
+                user.id,
+                "banner"
+            );
+
+            uploadedPaths.push(updates.banner_url);
+
+            if (currentPlayer.banner_url) {
+
+                oldPaths.push(currentPlayer.banner_url);
+
+            }
+
+        }
+
+        const { data, error } = await db
+            .from("players")
+            .update(updates)
+            .eq("id", currentPlayer.id)
+            .select()
+            .single();
+
+        if (error) throw error;
+
+        profileSaved = true;
+        currentPlayer = data;
+
+        renderProfile(currentPlayer);
+
+        await loadProfileImages(currentPlayer);
+
+        if (oldPaths.length) {
+
+            const { error: cleanupError } = await db.storage
+                .from("player-images")
+                .remove(oldPaths);
+
+            if (cleanupError) {
+                console.error(cleanupError);
+            }
+
+        }
+
+        closeEditor();
+
+        alert("Profile updated successfully!");
+
+    } catch (error) {
+
+        console.error(error);
+
+        if (!profileSaved && uploadedPaths.length) {
+
+            await db.storage
+                .from("player-images")
+                .remove(uploadedPaths);
+
+        }
+
+        message.style.color = "#ff9999";
+
+        message.textContent =
+            "Unable to finish saving profile: " + error.message;
+
+    } finally {
+
+        saveButton.disabled = false;
+        cancelButton.disabled = false;
+
+        saveButton.textContent = "Save Changes";
+
+    }
+
+}
+
+
+document.getElementById("editForm")
+    .addEventListener("submit", saveProfile);
 
     loadProfile();
 

@@ -1,0 +1,779 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Activity | Winter Rush</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0d1726;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .activity-nav {
+            background: #152438;
+            border-bottom: 1px solid #30465e;
+            padding: 22px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .brand {
+            color: #9bd8ff;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        .back-link {
+            color: #9bd8ff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            padding: 30px 24px 60px;
+        }
+
+        h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .muted {
+            color: #a8bbd0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: #152438;
+            border: 1px solid #30465e;
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 24px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 16px;
+            margin: 24px 0 10px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #30465e;
+            border-radius: 9px;
+            background: #0d1726;
+            color: #f1f5f9;
+            font-family: inherit;
+            font-size: 16px;
+            color-scheme: dark;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid #9bd8ff;
+        }
+
+        .points-box {
+            background: #203b55;
+            border: 1px solid #30465e;
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 28px;
+        }
+
+        .points-label {
+            color: #a8bbd0;
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+
+        .points-value {
+            color: #9bd8ff;
+            font-size: 38px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 18px;
+            margin-top: 24px;
+            border: none;
+            border-radius: 10px;
+            background: #9bd8ff;
+            color: #0d1726;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 0;
+            border-bottom: 1px solid #30465e;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-points {
+            color: #9bd8ff;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        #message {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        #scoringRule {
+            margin-top: 12px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px 16px 40px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .brand {
+                font-size: 15px;
+                letter-spacing: 1px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="activity-nav">
+    <div class="brand">❄ WINTER RUSH</div>
+    <a class="back-link" href="dashboard.html">
+        ← Dashboard
+    </a>
+</header>
+
+<main class="container">
+
+    <h1>Log an Activity</h1>
+
+    <p class="muted">
+        Every workout counts. Earn points for yourself
+        and your team.
+    </p>
+
+    <p id="loadingMessage" class="muted">
+        Loading activities...
+    </p>
+
+    <section class="card" id="activityCard" hidden>
+
+        <form id="activityForm">
+
+            <label for="activityDate">Activity Date</label>
+
+            <input type="date" id="activityDate" required>
+
+            <label for="category">Activity Category</label>
+
+            <select id="category" required>
+                <option value="">Select a category</option>
+            </select>
+
+            <label for="activity">Activity</label>
+
+            <select id="activity" required disabled>
+                <option value="">Select an activity</option>
+            </select>
+
+            <div id="quantitySection" hidden>
+
+                <label id="quantityLabel" for="quantity">
+                    Quantity
+                </label>
+
+                <input
+                    type="number"
+                    id="quantity"
+                    min="1"
+                    step="1"
+                    placeholder="Enter amount"
+                >
+
+            </div>
+
+            <p id="scoringRule" class="muted"></p>
+
+            <p id="teammateNote" class="muted" hidden>
+                This activity is eligible for teammate bonuses.
+                Teammate submissions are coming soon.
+            </p>
+
+            <div class="points-box">
+
+                <div class="points-label">
+                    ESTIMATED POINTS
+                </div>
+
+                <div class="points-value" id="estimatedPoints">
+                    +0 pts
+                </div>
+
+                <div class="muted">
+                    Final points are calculated automatically.
+                </div>
+
+            </div>
+
+            <button
+                type="submit"
+                class="submit-button"
+                id="submitButton"
+                disabled
+            >
+                Submit Activity
+            </button>
+
+            <p id="message" role="status"></p>
+
+        </form>
+
+    </section>
+
+    <section class="card" id="historyCard" hidden>
+
+        <h2>Recent Activities</h2>
+
+        <div id="activityHistory" class="muted">
+            No activities logged yet.
+        </div>
+
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+
+    // Submissions remain disabled until database validation.
+    const SUBMISSIONS_ENABLED = false;
+
+    let currentPlayer = null;
+    let competition = null;
+    let activityTypes = [];
+
+    const form = document.getElementById("activityForm");
+    const categorySelect = document.getElementById("category");
+    const activitySelect = document.getElementById("activity");
+    const dateInput = document.getElementById("activityDate");
+    const quantityInput = document.getElementById("quantity");
+    const quantitySection = document.getElementById("quantitySection");
+    const submitButton = document.getElementById("submitButton");
+    const message = document.getElementById("message");
+
+
+    // Get today's date in Arizona
+
+    function getToday() {
+
+        const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/Phoenix",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).formatToParts(new Date());
+
+        const values = Object.fromEntries(
+            parts.map(p => [p.type, p.value])
+        );
+
+        return values.year + "-" +
+            values.month + "-" + values.day;
+    }
+
+
+    // Load the player and available activities
+
+    async function initialize() {
+
+        try {
+
+            const { data: { user }, error: authError } =
+                await db.auth.getUser();
+
+            if (authError || !user) {
+                window.location.replace("login.html");
+                return;
+            }
+
+            const { data: player, error: playerError } =
+                await db.from("players")
+                    .select("id, display_name")
+                    .eq("user_id", user.id)
+                    .single();
+
+            if (playerError || !player) {
+                throw new Error("Unable to load player profile.");
+            }
+
+            currentPlayer = player;
+
+            const { data: comp, error: compError } =
+                await db.from("competitions")
+                    .select("id, start_date, end_date")
+                    .eq("active", true)
+                    .single();
+
+            if (compError || !comp) {
+                throw new Error("No active competition found.");
+            }
+
+            competition = comp;
+
+            const { data: categories, error: categoryError } =
+                await db.from("activity_categories")
+                    .select("id, name")
+                    .order("id");
+
+            if (categoryError) throw categoryError;
+
+            const { data: activities, error: activityError } =
+                await db.from("activity_types")
+                    .select("*")
+                    .eq("active", true)
+                    .order("id");
+
+            if (activityError) throw activityError;
+
+            activityTypes = activities;
+
+            categories.forEach(category => {
+
+                const option = document.createElement("option");
+
+                option.value = category.id;
+                option.textContent = category.name;
+
+                categorySelect.appendChild(option);
+
+            });
+
+            const today = getToday();
+
+            dateInput.min = competition.start_date;
+
+            dateInput.max = today < competition.end_date
+                ? today
+                : competition.end_date;
+
+            dateInput.value = today < competition.start_date
+                ? competition.start_date
+                : dateInput.max;
+
+            document.getElementById("loadingMessage").hidden = true;
+            document.getElementById("activityCard").hidden = false;
+            document.getElementById("historyCard").hidden = false;
+
+            updatePoints();
+
+            await loadHistory();
+
+        } catch (error) {
+
+            console.error(error);
+
+            document.getElementById("loadingMessage")
+                .textContent =
+                "Unable to load activities: " + error.message;
+        }
+    }
+
+
+    // Filter activities by category
+
+    categorySelect.addEventListener("change", function () {
+
+        activitySelect.innerHTML =
+            '<option value="">Select an activity</option>';
+
+        const selectedCategory = Number(categorySelect.value);
+
+        const filtered = activityTypes.filter(
+            activity => Number(activity.category_id) ===
+                selectedCategory
+        );
+
+        filtered.forEach(activity => {
+
+            const option = document.createElement("option");
+
+            option.value = activity.id;
+            option.textContent = activity.name;
+
+            activitySelect.appendChild(option);
+
+        });
+
+        activitySelect.disabled = !categorySelect.value;
+
+        updateActivityFields();
+    });
+
+
+    function getSelectedActivity() {
+
+        return activityTypes.find(
+            activity => Number(activity.id) ===
+                Number(activitySelect.value)
+        );
+    }
+
+
+    // Show only relevant scoring fields
+
+    function updateActivityFields() {
+
+        const activity = getSelectedActivity();
+
+        quantityInput.value = "";
+        quantityInput.required = false;
+        quantitySection.hidden = true;
+
+        document.getElementById("scoringRule")
+            .textContent = "";
+
+        document.getElementById("teammateNote")
+            .hidden = true;
+
+        if (!activity) {
+            updatePoints();
+            return;
+        }
+
+        const method = activity.scoring_method;
+        const points = Number(activity.points);
+        const units = Number(activity.units_per_point);
+
+        const labels = {
+            reps: "Number of Repetitions",
+            minutes: "Duration in Minutes",
+            seconds: "Duration in Seconds"
+        };
+
+        const unitNames = {
+            reps: "repetitions",
+            minutes: "minutes",
+            seconds: "seconds"
+        };
+
+        if (method === "fixed") {
+
+            document.getElementById("scoringRule")
+                .textContent =
+                "This activity awards " + points +
+                " base points per submission.";
+
+        } else if (labels[method]) {
+
+            quantitySection.hidden = false;
+            quantityInput.required = true;
+
+            document.getElementById("quantityLabel")
+                .textContent = labels[method];
+
+            document.getElementById("scoringRule")
+                .textContent =
+                points + " point(s) per " +
+                units + " " + unitNames[method] + ".";
+        }
+
+        document.getElementById("teammateNote")
+            .hidden = !activity.teammate_bonus_allowed;
+
+        updatePoints();
+    }
+
+
+    // Calculate estimated base points
+
+    function updatePoints() {
+
+        const activity = getSelectedActivity();
+
+        let points = 0;
+        let validQuantity = false;
+
+        if (activity) {
+
+            const base = Number(activity.points);
+            const units = Number(activity.units_per_point);
+            const quantity = Number(quantityInput.value);
+
+            if (activity.scoring_method === "fixed") {
+
+                points = base;
+                validQuantity = true;
+
+            } else if (
+                ["reps", "minutes", "seconds"]
+                    .includes(activity.scoring_method) &&
+                Number.isInteger(quantity) &&
+                quantity > 0 &&
+                units > 0
+            ) {
+
+                points = Math.floor(quantity / units) * base;
+                validQuantity = true;
+            }
+        }
+
+        document.getElementById("estimatedPoints")
+            .textContent = "+" + points + " pts";
+
+        const today = getToday();
+
+        const validDate = competition &&
+            dateInput.value >= competition.start_date &&
+            dateInput.value <= competition.end_date &&
+            dateInput.value <= today;
+
+        submitButton.disabled =
+            !SUBMISSIONS_ENABLED ||
+            !activity ||
+            !validQuantity ||
+            !validDate ||
+            points <= 0;
+
+        if (!SUBMISSIONS_ENABLED) {
+
+            message.style.color = "#a8bbd0";
+            message.textContent =
+                "Activity submissions are not open yet.";
+
+        } else if (competition && today < competition.start_date) {
+
+            message.style.color = "#a8bbd0";
+            message.textContent =
+                "Activity logging begins December 1.";
+        }
+    }
+
+    activitySelect.addEventListener(
+        "change", updateActivityFields
+    );
+
+    quantityInput.addEventListener(
+        "input", updatePoints
+    );
+
+    dateInput.addEventListener(
+        "change", updatePoints
+    );
+
+
+    // Submit activity details to Supabase
+
+    form.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        if (!SUBMISSIONS_ENABLED) return;
+
+        updatePoints();
+
+        if (submitButton.disabled) return;
+
+        const activity = getSelectedActivity();
+
+        const entry = {
+            player_id: currentPlayer.id,
+            competition_id: competition.id,
+            activity_type_id: activity.id,
+            activity_date: dateInput.value
+        };
+
+        const quantity = Number(quantityInput.value);
+
+        if (activity.scoring_method === "reps") {
+            entry.repetitions = quantity;
+        }
+
+        if (activity.scoring_method === "minutes") {
+            entry.duration_minutes = quantity;
+        }
+
+        if (activity.scoring_method === "seconds") {
+            entry.duration_seconds = quantity;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting...";
+        message.textContent = "";
+
+        try {
+
+            const { data, error } =
+                await db.from("activity_logs")
+                    .insert(entry)
+                    .select("id, base_points, bonus_points")
+                    .single();
+
+            if (error) throw error;
+
+            const earned =
+                Number(data.base_points || 0) +
+                Number(data.bonus_points || 0);
+
+            categorySelect.value = "";
+
+            activitySelect.innerHTML =
+                '<option value="">Select an activity</option>';
+
+            activitySelect.disabled = true;
+
+            updateActivityFields();
+
+            message.style.color = "#86efac";
+
+            message.textContent =
+                "Activity submitted successfully! +" +
+                earned + " points earned.";
+
+            await loadHistory();
+
+        } catch (error) {
+
+            console.error(error);
+
+            message.style.color = "#fca5a5";
+
+            message.textContent =
+                "Unable to submit activity: " + error.message;
+
+        } finally {
+
+            submitButton.textContent = "Submit Activity";
+            updatePoints();
+        }
+    });
+
+
+    // Retrieve personal activity history
+
+    async function loadHistory() {
+
+        const history = document.getElementById("activityHistory");
+
+        const { data: logs, error } =
+            await db.from("activity_logs")
+                .select(
+                    "id, activity_type_id, activity_date, " +
+                    "base_points, bonus_points"
+                )
+                .eq("player_id", currentPlayer.id)
+                .eq("competition_id", competition.id)
+                .order("activity_date", { ascending: false })
+                .order("id", { ascending: false })
+                .limit(10);
+
+        if (error) {
+
+            history.textContent =
+                "Unable to load activity history.";
+
+            return;
+        }
+
+        history.innerHTML = "";
+
+        if (!logs.length) {
+
+            history.textContent = "No activities logged yet.";
+            return;
+        }
+
+        logs.forEach(log => {
+
+            const activity = activityTypes.find(
+                item => Number(item.id) ===
+                    Number(log.activity_type_id)
+            );
+
+            const row = document.createElement("div");
+            row.className = "history-item";
+
+            const details = document.createElement("div");
+
+            const name = document.createElement("strong");
+            name.textContent = activity
+                ? activity.name
+                : "Activity";
+
+            const date = document.createElement("div");
+            date.className = "muted";
+            date.textContent = log.activity_date;
+
+            details.appendChild(name);
+            details.appendChild(date);
+
+            const points = document.createElement("div");
+            points.className = "history-points";
+
+            points.textContent = "+" + (
+                Number(log.base_points || 0) +
+                Number(log.bonus_points || 0)
+            ) + " pts";
+
+            row.appendChild(details);
+            row.appendChild(points);
+
+            history.appendChild(row);
+        });
+    }
+
+    initialize();
+
+</script>
+
+</body>
+</html>

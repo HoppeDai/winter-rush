@@ -277,7 +277,7 @@
     <div class="dashboard-brand">❄ WINTER RUSH</div>
 
     <div class="nav-actions">
-        <button class="nav-button" onclick="comingSoon()">
+        <button class="nav-button" onclick="window.location.href='profile.html'">
             Profile
         </button>
 
@@ -426,7 +426,7 @@
          <span>🏆</span>Standings
     </button>
 
-    <button onclick="comingSoon()">
+    <button onclick="window.location.href='profile.html'">
         <span>👤</span>Profile
     </button>
 </nav>
@@ -452,7 +452,7 @@
 
         const { data: player, error } =
             await db.from("players")
-                .select("id, display_name, nickname, team_id, role")
+                .select("id, display_name, nickname, team_id, role, avatar_url")
                 .eq("user_id", session.user.id)
                 .single();
 
@@ -469,6 +469,27 @@
 
         document.getElementById("avatar")
             .textContent = name.charAt(0).toUpperCase();
+        if (player.avatar_url) {
+
+    const { data: imageData, error: imageError } =
+        await db.storage
+            .from("player-images")
+            .createSignedUrl(player.avatar_url, 3600);
+
+    if (!imageError && imageData) {
+
+        const avatar = document.getElementById("avatar");
+
+        avatar.style.backgroundImage =
+            `url("${imageData.signedUrl}")`;
+
+        avatar.style.backgroundSize = "cover";
+        avatar.style.backgroundPosition = "center";
+        avatar.textContent = "";
+
+    }
+
+}
 
         document.getElementById("playerDetails")
             .textContent = player.role === "admin"

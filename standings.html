@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,6 +7,8 @@
     <link rel="stylesheet" href="style.css">
 
     <style>
+        [hidden] { display: none !important; }
+
         * {
             box-sizing: border-box;
         }
@@ -311,7 +312,10 @@
         <button class="tab" id="individualTab"
             onclick="switchTab('individual')">Individual</button>
 
-        <button class="tab" disabled>Partner Cup</button>
+        <button class="tab" id="partnerTab"
+            onclick="switchTab('partner')">
+            Partner Cup
+        </button>
 
         <button class="tab" disabled>Passing Mania</button>
 
@@ -332,7 +336,7 @@
         </div>
 
         <div class="summary-card">
-            <div class="muted">Activities Logged</div>
+            <div class="muted" id="activitySummaryLabel">Activities Logged</div>
             <div class="summary-value" id="totalActivities">—</div>
         </div>
 
@@ -637,16 +641,16 @@
     }
 
 
-    
+
 async function switchTab(tab) {
 
     if (document.getElementById("refreshButton").disabled) {
         return;
     }
 
-    if (tab === "individual" && myPlayerId === null) {
+    if (tab !== "team" && myPlayerId === null) {
 
-        alert("Log in to view individual standings.");
+        alert("Log in to view these standings.");
         return;
 
     }
@@ -659,16 +663,32 @@ async function switchTab(tab) {
     document.getElementById("individualTab")
         .classList.toggle("active", tab === "individual");
 
+    document.getElementById("partnerTab")
+        .classList.toggle("active", tab === "partner");
+
     document.getElementById("personalStanding")
         .hidden = true;
 
+    const labels = {
+        team: "Teams",
+        individual: "Players",
+        partner: "Partner Groups"
+    };
+
+    const titles = {
+        team: "Team Cup Standings",
+        individual: "Top 5 Players",
+        partner: "Top 5 Partner Groups"
+    };
+
     document.getElementById("summaryLabel")
-        .textContent = tab === "team"
-            ? "Teams" : "Players";
+        .textContent = labels[tab];
 
     document.getElementById("leaderboardTitle")
-        .textContent = tab === "team"
-            ? "Team Cup Standings" : "Top 5 Players";
+        .textContent = titles[tab];
+
+    document.getElementById("activitySummaryLabel").textContent =
+        tab === "partner" ? "Planned Activities" : "Activities Logged";
 
     await refreshCurrentTab();
 
@@ -680,6 +700,10 @@ async function refreshCurrentTab() {
     if (currentTab === "individual") {
 
         await loadIndividualLeaderboard();
+
+    } else if (currentTab === "partner") {
+
+        await loadPartnerLeaderboard();
 
     } else {
 
@@ -908,6 +932,77 @@ function renderIndividual(player, highestScore, leaderboard) {
 
 }
 
+
+
+async function loadPartnerLeaderboard() {
+    const leaderboard = document.getElementById("leaderboard");
+    const refreshButton = document.getElementById("refreshButton");
+    refreshButton.disabled = true;
+    refreshButton.textContent = "Refreshing...";
+    try {
+        const [ranking, profile] = await Promise.all([
+            db.rpc("get_partner_leaderboard"),
+            db.rpc("get_partner_profile", {p_week_id: null})
+        ]);
+        if (ranking.error) throw ranking.error;
+        if (profile.error) throw profile.error;
+        const groups = ranking.data || [];
+        const ownId = profile.data.partner_group_id;
+        document.getElementById("totalTeams").textContent = groups.length;
+        document.getElementById("totalPoints").textContent = formatPoints(groups.reduce((sum, g) => sum + Number(g.total_points || 0), 0));
+        document.getElementById("totalActivities").textContent = formatPoints(groups.reduce((sum, g) => sum + Number(g.planned_points || 0), 0));
+        leaderboard.replaceChildren();
+        const top = groups.filter(g => Number(g.total_points) > 0).slice(0, 5);
+        const own = groups.find(g => String(g.partner_group_id) === String(ownId));
+        if (!top.length) {
+            const note = document.createElement("p");
+            note.className = "muted";
+            note.textContent = "Rankings will appear as partner groups earn points.";
+            leaderboard.appendChild(note);
+        }
+        if (own && !top.some(g => String(g.partner_group_id) === String(ownId))) top.push(own);
+        const highest = Math.max(0, ...groups.map(g => Number(g.total_points || 0)));
+        top.forEach(g => renderPartner(g, highest, leaderboard, ownId));
+        document.getElementById("lastUpdated").textContent = "Last refreshed: " + new Date().toLocaleString("en-US", {timeZone: "America/Phoenix"}) + " (Arizona time)";
+    } catch (error) {
+        console.error(error);
+        leaderboard.textContent = "Unable to load Partner Cup standings: " + error.message;
+    } finally {
+        refreshButton.disabled = false;
+        refreshButton.textContent = "↻ Refresh";
+    }
+}
+
+function renderPartner(group, highestScore, leaderboard, ownId) {
+    const isOwn = String(group.partner_group_id) === String(ownId);
+    const make = (className, text) => {
+        const el = document.createElement("div");
+        el.className = className;
+        if (text !== undefined) el.textContent = text;
+        return el;
+    };
+    const card = make("team-card" + (isOwn ? " my-team" : ""));
+    const row = make("team-row");
+    const position = Number(group.partner_rank);
+    const rank = make("rank", "#" + position);
+    if (position === 1) rank.classList.add("first");
+    if (position === 2) rank.classList.add("second");
+    if (position === 3) rank.classList.add("third");
+    const avatar = make("team-avatar", "🤝");
+    const details = make("team-details");
+    details.append(make("team-name", group.member_names || group.group_name),
+        make("muted", group.member_count + " members · " + group.completion_percentage + "% completion"));
+    if (isOwn) details.appendChild(make("your-team-label", "YOUR GROUP"));
+    const score = make("team-score");
+    score.append(make("points", formatPoints(group.total_points)), make("muted", "points"));
+    row.append(rank, avatar, details, score);
+    const track = make("progress-track");
+    const fill = make("progress-fill");
+    fill.style.width = (highestScore > 0 ? Number(group.total_points) / highestScore * 100 : 0) + "%";
+    track.appendChild(fill);
+    card.append(row, track);
+    leaderboard.appendChild(card);
+}
 
 document.getElementById("refreshButton")
     .addEventListener("click", refreshCurrentTab);

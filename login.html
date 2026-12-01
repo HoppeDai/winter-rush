@@ -294,7 +294,9 @@
         const name = document.getElementById("playerName")
             .value.trim().toLowerCase();
 
-        const password = passwordInput.value;
+        const password = name.includes("@")
+            ? passwordInput.value
+            : passwordInput.value.toLowerCase();
 
         const email = name.includes("@")
             ? name

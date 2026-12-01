@@ -317,7 +317,7 @@
             Partner Cup
         </button>
 
-        <button class="tab" disabled>Passing Mania</button>
+        <button class="tab" id="passingTab" onclick="switchTab('passing')">Passing Mania</button>
 
         <button class="tab" disabled>Rush Mafia</button>
 
@@ -331,7 +331,7 @@
         </div>
 
         <div class="summary-card">
-            <div class="muted">Total Points</div>
+            <div class="muted" id="pointsSummaryLabel">Total Points</div>
             <div class="summary-value" id="totalPoints">—</div>
         </div>
 
@@ -342,6 +342,7 @@
 
     </section>
 
+    <section class="summary-card" id="passingBonusSummary" hidden style="margin-bottom: 20px;"><div class="muted">Total Team Cup bonuses earned through passing</div><div class="summary-value" id="passingBonusTotal">—</div><p class="muted">100 points per qualifying day, maximum 300 per player per competition week. Personal passing points are unlimited.</p></section>
     <section class="team-card my-team"
     id="personalStanding" hidden>
 
@@ -360,7 +361,7 @@
         </div>
 
         <div>
-            <div class="muted">Activities</div>
+            <div class="muted" id="myActivitiesLabel">Activities</div>
             <div class="summary-value" id="myActivities">—</div>
         </div>
 
@@ -656,6 +657,13 @@ async function switchTab(tab) {
     }
 
     currentTab = tab;
+    document.getElementById("passingTab").classList.toggle("active", tab === "passing");
+    document.getElementById("passingBonusSummary").hidden = tab !== "passing";
+    document.getElementById("pointsSummaryLabel").textContent = tab === "passing" ? "Passing Points" : "Total Points";
+    document.getElementById("myActivitiesLabel").textContent = tab === "passing" ? "Accurate Passes" : "Activities";
+    for (const id of ["totalTeams", "totalPoints", "totalActivities", "passingBonusTotal"]) document.getElementById(id).textContent = "—";
+    document.getElementById("leaderboard").textContent = "Loading standings...";
+    document.getElementById("lastUpdated").textContent = "";
 
     document.getElementById("teamTab")
         .classList.toggle("active", tab === "team");
@@ -672,13 +680,15 @@ async function switchTab(tab) {
     const labels = {
         team: "Teams",
         individual: "Players",
-        partner: "Partner Groups"
+        partner: "Partner Groups",
+        passing: "Players"
     };
 
     const titles = {
         team: "Team Cup Standings",
         individual: "Top 5 Players",
-        partner: "Top 5 Partner Groups"
+        partner: "Top 5 Partner Groups",
+        passing: "Top 5 Passers"
     };
 
     document.getElementById("summaryLabel")
@@ -688,7 +698,7 @@ async function switchTab(tab) {
         .textContent = titles[tab];
 
     document.getElementById("activitySummaryLabel").textContent =
-        tab === "partner" ? "Planned Activities" : "Activities Logged";
+        tab === "passing" ? "Accurate Passes" : tab === "partner" ? "Planned Activities" : "Activities Logged";
 
     await refreshCurrentTab();
 
@@ -701,6 +711,8 @@ async function refreshCurrentTab() {
 
         await loadIndividualLeaderboard();
 
+    } else if (currentTab === "passing") {
+        await loadPassingLeaderboard();
     } else if (currentTab === "partner") {
 
         await loadPartnerLeaderboard();
@@ -834,7 +846,7 @@ async function loadIndividualLeaderboard() {
 }
 
 
-function renderIndividual(player, highestScore, leaderboard) {
+function renderIndividual(player, highestScore, leaderboard, unit = "activities") {
 
     const card = document.createElement("div");
     card.className = "team-card";
@@ -876,7 +888,7 @@ function renderIndividual(player, highestScore, leaderboard) {
     info.className = "muted";
     info.textContent =
         player.team_name + " · " +
-        player.activity_count + " activities";
+        formatPoints(player.activity_count) + " " + unit;
 
     details.appendChild(name);
     details.appendChild(info);
@@ -1002,6 +1014,43 @@ function renderPartner(group, highestScore, leaderboard, ownId) {
     track.appendChild(fill);
     card.append(row, track);
     leaderboard.appendChild(card);
+}
+
+async function loadPassingLeaderboard() {
+    const leaderboard = document.getElementById("leaderboard");
+    const button = document.getElementById("refreshButton");
+    button.disabled = true;
+    button.textContent = "Refreshing...";
+    try {
+        const {data, error} = await db.rpc("get_passing_leaderboard");
+        if (error) throw error;
+        const players = data || [];
+        const sum = key => formatPoints(players.reduce((n,p) => n + Number(p[key] || 0), 0));
+        document.getElementById("totalTeams").textContent = players.length;
+        document.getElementById("totalPoints").textContent = sum("passing_points");
+        document.getElementById("totalActivities").textContent = sum("total_passes");
+        document.getElementById("passingBonusTotal").textContent = sum("team_bonus_points");
+        const me = players.find(p => String(p.player_id) === String(myPlayerId));
+        document.getElementById("personalStanding").hidden = !me;
+        if (me) {
+            document.getElementById("myRank").textContent = "#" + me.passing_rank;
+            document.getElementById("myPoints").textContent = formatPoints(me.passing_points);
+            document.getElementById("myActivities").textContent = formatPoints(me.total_passes);
+        }
+        leaderboard.replaceChildren();
+        const top = players.filter(p => Number(p.passing_points) > 0).slice(0,5);
+        if (!top.length) leaderboard.textContent = "No passing points yet. Be the first to log a session!";
+        const highest = Number(top[0]?.passing_points || 0);
+        top.forEach(p => renderIndividual({...p, personal_rank:p.passing_rank, personal_points:p.passing_points, activity_count:p.total_passes}, highest, leaderboard, "accurate passes"));
+        document.getElementById("lastUpdated").textContent = "Last refreshed: " + new Date().toLocaleString("en-US", {timeZone:"America/Phoenix"}) + " (Arizona time)";
+    } catch (error) {
+        console.error(error);
+        leaderboard.textContent = "Unable to load Passing Mania standings: " + error.message;
+        document.getElementById("personalStanding").hidden = true;
+    } finally {
+        button.disabled = false;
+        button.textContent = "↻ Refresh";
+    }
 }
 
 document.getElementById("refreshButton")

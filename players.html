@@ -1,0 +1,800 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player Directory | Winter Rush</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            margin: 0;
+            background: #0d1726;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .directory-nav {
+            background: #152438;
+            border-bottom: 1px solid #30465e;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            color: #9bd8ff;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        a {
+            color: #9bd8ff;
+            text-decoration: none;
+        }
+
+        .directory-container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px 20px 70px;
+        }
+
+        .muted {
+            color: #a8bbd0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin: 25px 0 15px;
+        }
+
+        .filters input,
+        .filters select {
+            background: #152438;
+            border: 1px solid #30465e;
+            border-radius: 8px;
+            color: #f1f5f9;
+            padding: 14px;
+            font-size: 15px;
+            min-width: 0;
+        }
+
+        .filters input {
+            flex: 2;
+        }
+
+        .filters select {
+            flex: 1;
+        }
+
+        .player-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .player-card {
+            background: #152438;
+            border: 1px solid #30465e;
+            border-radius: 14px;
+            overflow: hidden;
+            transition: transform 0.2s;
+            cursor: pointer;
+            color: inherit;
+            text-align: center;
+            padding: 0;
+            font: inherit;
+            width: 100%;
+        }
+
+        .player-card:hover {
+            transform: translateY(-4px);
+            border-color: #9bd8ff;
+        }
+
+        .player-banner {
+            height: 75px;
+            background: linear-gradient(
+                120deg, #203b55, #426785
+            );
+            background-size: cover;
+            background-position: center;
+        }
+
+        .player-content {
+            padding: 0 15px 18px;
+            text-align: center;
+        }
+
+        .player-avatar {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            border: 4px solid #152438;
+            background: #304e68;
+            background-size: cover;
+            background-position: center;
+            color: #9bd8ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            margin: -37px auto 12px;
+            position: relative;
+        }
+
+        .player-name {
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .player-points {
+            color: #9bd8ff;
+            font-size: 23px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .view-profile {
+            border-top: 1px solid #30465e;
+            margin-top: 15px;
+            padding-top: 12px;
+            color: #9bd8ff;
+            font-size: 13px;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #152438;
+            border: 1px solid #30465e;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 550px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-banner {
+            height: 150px;
+            background: linear-gradient(
+                120deg, #203b55, #426785
+            );
+            background-size: cover;
+            background-position: center;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-avatar {
+            width: 100px;
+            height: 100px;
+            margin: -75px 0 15px;
+            font-size: 36px;
+        }
+
+        .close-button {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            background: #0d1726;
+            color: #f1f5f9;
+            border: 1px solid #30465e;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .profile-detail {
+            padding: 15px 0;
+            border-bottom: 1px solid #30465e;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-detail:last-child {
+            border-bottom: none;
+        }
+
+        .detail-value {
+            margin-top: 5px;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: #203951;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .stat-value {
+            color: #9bd8ff;
+            font-size: 25px;
+            font-weight: bold;
+            margin-top: 6px;
+        }
+
+        @media (max-width: 850px) {
+
+            .player-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .player-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .directory-container {
+                padding: 20px 15px 50px;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .player-name {
+                font-size: 16px;
+            }
+
+            .player-content {
+                padding: 0 10px 15px;
+            }
+
+            .player-avatar {
+                width: 65px;
+                height: 65px;
+                margin-top: -32px;
+            }
+
+            .modal-avatar {
+                width: 90px;
+                height: 90px;
+                margin: -65px 0 15px;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="directory-nav">
+
+    <div class="brand">❄ WINTER RUSH</div>
+
+    <a href="dashboard.html">← Dashboard</a>
+
+</header>
+
+<main class="directory-container">
+
+    <h1>👥 Player Directory</h1>
+
+    <p class="muted">
+        Meet your fellow Winter Rush competitors.
+    </p>
+
+    <div class="filters">
+
+        <input type="search"
+            id="searchInput"
+            placeholder="Search players...">
+
+        <select id="teamFilter">
+            <option value="all">All Teams</option>
+        </select>
+
+    </div>
+
+    <p class="muted" id="playerCount">
+        Loading players...
+    </p>
+
+    <div class="player-grid" id="playerGrid"></div>
+
+</main>
+
+<div class="modal" id="profileModal"
+    role="dialog" aria-modal="true"
+    aria-labelledby="modalName" hidden>
+
+    <div class="modal-content">
+
+        <button class="close-button"
+            id="closeModalButton"
+            aria-label="Close profile"
+            onclick="closeProfile()">×</button>
+
+        <div class="modal-banner" id="modalBanner"></div>
+
+        <div class="modal-body">
+
+            <div class="player-avatar modal-avatar"
+                id="modalAvatar">?</div>
+
+            <h1 id="modalName"></h1>
+
+            <div class="muted" id="modalRealName"></div>
+
+            <div class="muted" id="modalTeam"></div>
+
+            <div class="profile-stats">
+
+                <div class="stat-card">
+                    <div class="muted">Points</div>
+                    <div class="stat-value"
+                        id="modalPoints">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="muted">Activities</div>
+                    <div class="stat-value"
+                        id="modalActivities">0</div>
+                </div>
+
+            </div>
+
+            <div class="profile-detail">
+
+                <div class="muted">Bio</div>
+
+                <div class="detail-value"
+                    id="modalBio"></div>
+
+            </div>
+
+            <div class="profile-detail">
+
+                <div class="muted">Favorite Position</div>
+
+                <div class="detail-value"
+                    id="modalPosition"></div>
+
+            </div>
+
+            <div class="profile-detail">
+
+                <div class="muted">Winter Break Goal</div>
+
+                <div class="detail-value"
+                    id="modalGoal"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+
+    let allPlayers = [];
+    let imageUrls = {};
+    let previousFocus = null;
+
+    function formatPoints(value) {
+
+        return Number(value || 0).toLocaleString("en-US", {
+            maximumFractionDigits: 2
+        });
+
+    }
+
+
+    async function loadDirectory() {
+
+        try {
+
+            const { data: { session }, error: sessionError } =
+                await db.auth.getSession();
+
+            if (sessionError || !session) {
+
+                window.location.replace("login.html");
+                return;
+
+            }
+
+            const { data, error } =
+                await db.rpc("get_player_directory");
+
+            if (error) throw error;
+
+            allPlayers = data || [];
+
+            populateTeamFilter();
+
+            renderPlayers();
+
+            await loadImages();
+
+            renderPlayers();
+
+        } catch (error) {
+
+            console.error(error);
+
+            document.getElementById("playerCount")
+                .textContent =
+                    "Unable to load players: " + error.message;
+
+        }
+
+    }
+
+
+    function populateTeamFilter() {
+
+        const teams = new Map();
+
+        allPlayers.forEach(player => {
+
+            teams.set(
+                String(player.team_id),
+                player.team_name
+            );
+
+        });
+
+        const filter =
+            document.getElementById("teamFilter");
+
+        [...teams.entries()]
+            .sort((a, b) => a[1].localeCompare(b[1]))
+            .forEach(([id, name]) => {
+
+                const option =
+                    document.createElement("option");
+
+                option.value = id;
+                option.textContent = name;
+
+                filter.appendChild(option);
+
+            });
+
+    }
+
+
+    async function loadImages() {
+
+        const paths = [...new Set(
+
+            allPlayers.flatMap(player => [
+                player.avatar_url,
+                player.banner_url
+            ]).filter(Boolean)
+
+        )];
+
+        if (!paths.length) return;
+
+        const { data, error } = await db.storage
+            .from("player-images")
+            .createSignedUrls(paths, 3600);
+
+        if (error) {
+
+            console.error(error);
+            return;
+
+        }
+
+        (data || []).forEach(item => {
+
+            if (item.signedUrl) {
+
+                imageUrls[item.path] = item.signedUrl;
+
+            }
+
+        });
+
+    }
+
+
+    function applyImage(element, path) {
+
+        element.style.backgroundImage = "";
+
+        if (path && imageUrls[path]) {
+
+            element.style.backgroundImage =
+                `url("${imageUrls[path]}")`;
+
+            return true;
+
+        }
+
+        return false;
+
+    }
+
+
+    function renderPlayers() {
+
+        const search = document
+            .getElementById("searchInput")
+            .value.toLowerCase().trim();
+
+        const selectedTeam = document
+            .getElementById("teamFilter").value;
+
+        const filtered = allPlayers.filter(player => {
+
+            const name = (
+                player.display_name + " " +
+                (player.nickname || "")
+            ).toLowerCase();
+
+            const matchesSearch =
+                name.includes(search);
+
+            const matchesTeam =
+                selectedTeam === "all" ||
+                String(player.team_id) === selectedTeam;
+
+            return matchesSearch && matchesTeam;
+
+        });
+
+        document.getElementById("playerCount")
+            .textContent =
+                filtered.length + " of " +
+                allPlayers.length + " players";
+
+        const grid =
+            document.getElementById("playerGrid");
+
+        grid.innerHTML = "";
+
+        filtered.forEach(player => {
+
+            grid.appendChild(createPlayerCard(player));
+
+        });
+
+        if (!filtered.length) {
+
+            grid.textContent = "No matching players.";
+
+        }
+
+    }
+
+
+    function createPlayerCard(player) {
+
+        const name =
+            player.nickname || player.display_name;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "player-card";
+
+        const banner = document.createElement("div");
+        banner.className = "player-banner";
+
+        applyImage(banner, player.banner_url);
+
+        const content = document.createElement("div");
+        content.className = "player-content";
+
+        const avatar = document.createElement("div");
+        avatar.className = "player-avatar";
+
+        avatar.textContent =
+            name.charAt(0).toUpperCase();
+
+        if (applyImage(avatar, player.avatar_url)) {
+
+            avatar.textContent = "";
+
+        }
+
+        const nameElement = document.createElement("div");
+        nameElement.className = "player-name";
+        nameElement.textContent = name;
+
+        const team = document.createElement("div");
+        team.className = "muted";
+        team.textContent = player.team_name;
+
+        const points = document.createElement("div");
+        points.className = "player-points";
+
+        points.textContent =
+            formatPoints(player.personal_points) + " pts";
+
+        const view = document.createElement("div");
+        view.className = "view-profile";
+        view.textContent = "View Profile";
+
+        content.appendChild(avatar);
+        content.appendChild(nameElement);
+        content.appendChild(team);
+        content.appendChild(points);
+        content.appendChild(view);
+
+        card.appendChild(banner);
+        card.appendChild(content);
+
+        card.addEventListener("click", function () {
+
+            openProfile(player);
+
+        });
+
+        return card;
+
+    }
+
+
+    function openProfile(player) {
+
+        const name =
+            player.nickname || player.display_name;
+
+        document.getElementById("modalName")
+            .textContent = name;
+
+        document.getElementById("modalRealName")
+            .textContent = player.nickname
+                ? player.display_name : "";
+
+        document.getElementById("modalTeam")
+            .textContent = player.team_name;
+
+        document.getElementById("modalBio")
+            .textContent = player.bio || "No bio yet.";
+
+        document.getElementById("modalPosition")
+            .textContent =
+                player.favorite_position || "Not set";
+
+        document.getElementById("modalGoal")
+            .textContent =
+                player.personal_goal || "Not set";
+
+        document.getElementById("modalPoints")
+            .textContent =
+                formatPoints(player.personal_points);
+
+        document.getElementById("modalActivities")
+            .textContent =
+                formatPoints(player.activity_count);
+
+        const avatar =
+            document.getElementById("modalAvatar");
+
+        avatar.textContent =
+            name.charAt(0).toUpperCase();
+
+        if (applyImage(avatar, player.avatar_url)) {
+
+            avatar.textContent = "";
+
+        }
+
+        applyImage(
+            document.getElementById("modalBanner"),
+            player.banner_url
+        );
+
+        previousFocus = document.activeElement;
+
+        document.getElementById("profileModal")
+            .hidden = false;
+
+        document.body.style.overflow = "hidden";
+
+        document.getElementById("closeModalButton")
+            .focus();
+
+    }
+
+
+    function closeProfile() {
+
+        document.getElementById("profileModal")
+            .hidden = true;
+
+        document.body.style.overflow = "";
+
+        if (previousFocus) previousFocus.focus();
+
+    }
+
+
+    document.getElementById("searchInput")
+        .addEventListener("input", renderPlayers);
+
+    document.getElementById("teamFilter")
+        .addEventListener("change", renderPlayers);
+
+    document.getElementById("profileModal")
+        .addEventListener("click", function (event) {
+
+            if (event.target === this) {
+
+                closeProfile();
+
+            }
+
+        });
+
+    document.addEventListener("keydown", function (event) {
+
+        const modal = document.getElementById("profileModal");
+
+        if (modal.hidden) return;
+
+        if (event.key === "Escape") {
+
+            closeProfile();
+
+        }
+
+        if (event.key === "Tab") {
+
+            event.preventDefault();
+
+            document.getElementById("closeModalButton")
+                .focus();
+
+        }
+
+    });
+
+    loadDirectory();
+
+</script>
+
+</body>
+</html>

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Log Activity | Winter Rush</title>
     <link rel="stylesheet" href="style.css">
-
+    
     <style>
         * {
             box-sizing: border-box;
@@ -243,6 +243,33 @@
                 letter-spacing: 1px;
             }
         }
+
+        .history-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    
+}
+
+.delete-button {
+    background: transparent;
+    border: 1px solid #75454d;
+    color: #fca5a5;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.delete-button:hover {
+    background: #542d36;
+    color: #ffffff;
+}
+
+.delete-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
     </style>
 </head>
 
@@ -957,6 +984,49 @@
         }
     });
 
+    async function deleteActivity(activityId, activityName, points, button) {
+
+    const confirmed = window.confirm(
+        "Delete " + activityName + "?\n\n" +
+        formatPoints(points) +
+        " points will be removed from your personal " +
+        "and team totals.\n\n" +
+        "This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Deleting...";
+
+    try {
+
+        const { data, error } = await db.rpc(
+            "delete_activity",
+            { p_activity_id: activityId }
+        );
+
+        if (error) throw error;
+
+        message.style.color = "#86efac";
+
+        message.textContent =
+            "Activity deleted successfully. " +
+            formatPoints(data.removed_points) +
+            " points removed.";
+
+        await loadHistory();
+
+    } catch (error) {
+
+        window.alert(
+            "Unable to delete activity: " + error.message
+        );
+
+        button.disabled = false;
+        button.textContent = "Delete";
+    }
+}
 
     // Load recent activity history
 
@@ -1039,10 +1109,34 @@
                 Number(log.bonus_points || 0)
             ) + " pts";
 
-            row.appendChild(details);
-            row.appendChild(points);
+            const actions = document.createElement("div");
+actions.className = "history-actions";
 
-            history.appendChild(row);
+const deleteButton = document.createElement("button");
+
+deleteButton.type = "button";
+deleteButton.className = "delete-button";
+deleteButton.textContent = "Delete";
+
+deleteButton.addEventListener("click", function () {
+
+    deleteActivity(
+        log.id,
+        activity ? activity.name : "Activity",
+        Number(log.base_points || 0) +
+        Number(log.bonus_points || 0),
+        deleteButton
+    );
+
+});
+
+actions.appendChild(points);
+actions.appendChild(deleteButton);
+
+row.appendChild(details);
+row.appendChild(actions);
+
+history.appendChild(row);
         });
     }
 

@@ -320,7 +320,7 @@
     <div class="stat-card">
         <div class="muted">Partner Points</div>
         <div class="stat-value" id="partnerPoints">—</div>
-        <div class="muted">Coming soon</div>
+        <div class="muted" id="partnerRankDetail"></div>
     </div>
 
     <div class="stat-card">
@@ -528,6 +528,7 @@
         document.getElementById("loadingMessage").hidden = true;
         document.getElementById("dashboard").hidden = false;
         await loadDashboardStats();
+        await loadPartnerStats();
     }
 
     document.getElementById("logoutButton")
@@ -586,6 +587,30 @@
 
     }
 }
+
+    
+async function loadPartnerStats() {
+
+    const { data, error } = await db.rpc(
+        "get_partner_profile",
+        { p_week_id: null }
+    );
+
+    if (error || !data) {
+        console.error("Partner stats:", error);
+        return;
+    }
+
+    document.getElementById("partnerPoints")
+        .textContent = data.standing?.total_points ?? 0;
+
+    document.getElementById("partnerRankDetail")
+        .textContent = data.standing?.partner_rank
+            ? "Rank #" + data.standing.partner_rank
+            : "Unranked";
+
+}
+    
 </script>
 
 </body>

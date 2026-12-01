@@ -302,22 +302,43 @@
 
     <section class="stats-grid">
 
-        <div class="stat-card">
-            <div class="muted">Personal Points</div>
-            <div class="stat-value" id="personalPoints">—</div>
-        </div>
+    <div class="stat-card">
+        <div class="muted">Personal Points</div>
+        <div class="stat-value" id="personalPoints">—</div>
+        <div class="muted">Team Cup contribution</div>
+    </div>
 
-        <div class="stat-card">
-            <div class="muted">Team Rank</div>
-            <div class="stat-value" id="teamRank">—</div>
-        </div>
+    <div class="stat-card">
+        <div class="muted">Team Rank</div>
+        <div class="stat-value" id="teamRank">—</div>
+        <div class="muted" id="teamRankDetail"></div>
+    </div>
 
-        <div class="stat-card">
-            <div class="muted">Partner Points</div>
-            <div class="stat-value" id="partnerPoints">—</div>
-        </div>
+    <div class="stat-card">
+        <div class="muted">Partner Points</div>
+        <div class="stat-value" id="partnerPoints">—</div>
+        <div class="muted">Coming soon</div>
+    </div>
 
-    </section>
+    <div class="stat-card">
+        <div class="muted">Personal Rank</div>
+        <div class="stat-value" id="personalRank">—</div>
+        <div class="muted" id="personalRankDetail"></div>
+    </div>
+
+    <div class="stat-card">
+        <div class="muted">Team Points</div>
+        <div class="stat-value" id="teamPoints">—</div>
+        <div class="muted">Combined team score</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="muted">Activities Logged</div>
+        <div class="stat-value" id="activityCount">—</div>
+        <div class="muted">Competition total</div>
+    </div>
+
+</section>
 
     <button class="log-button"
     onclick="window.location.href='activity.html'">
@@ -482,6 +503,7 @@
 
         document.getElementById("loadingMessage").hidden = true;
         document.getElementById("dashboard").hidden = false;
+        await loadDashboardStats();
     }
 
     document.getElementById("logoutButton")

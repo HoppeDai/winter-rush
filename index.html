@@ -1,95 +1,18 @@
-
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Winter Rush Championship</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-
-    <header>
-        <div class="logo">❄ WINTER RUSH</div>
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="standings.html">Standings</a>
-            <a href="rules.html">Rules</a>
-        </nav>
-    </header>
-
-    <main>
-
-        <section class="hero">
-            <p class="subtitle">ARIZONA WOMEN'S RUGBY</p>
-            <h1>Winter Rush Championship</h1>
-            <p>Train together. Compete together. Come back stronger.</p>
-            <div class="season">2026–2027 Winter Season</div>
-        </section>
-
-        <section class="announcement">
-            <h2>📢 Announcements</h2>
-            <p>The Winter Rush Championship begins December 1st!
-            Connect with your teammates and partners to get ready.</p>
-        </section>
-
-        <section class="competitions">
-            <h2>Competition Hub</h2>
-
-            <div class="card-grid">
-
-                <a class="card" href="team-cup.html">
-                    <span class="icon">🏆</span>
-                    <h3>Team Cup</h3>
-                    <p>Earn points and compete with your team.</p>
-                    <span class="explore">View competition →</span>
-                </a>
-
-                <a class="card" href="partner-cup.html">
-                    <span class="icon">🤝</span>
-                    <h3>Partner Cup</h3>
-                    <p>Stay accountable and complete weekly commitments.</p>
-                    <span class="explore">View competition →</span>
-                </a>
-
-                <a class="card" href="rush-mafia.html">
-                    <span class="icon">🕵️</span>
-                    <h3>Rush Mafia</h3>
-                    <p>Solve puzzles and complete team challenges.</p>
-                    <span class="explore">View challenges →</span>
-                </a>
-
-                <a class="card" href="passing.html">
-                    <span class="icon">🎯</span>
-                    <h3>Passing Mania</h3>
-                    <p>Improve your passing accuracy and track your progress.</p>
-                    <span class="explore">View challenge →</span>
-                </a>
-
-                <a class="card" href="bingo.html">
-                    <span class="icon">🎲</span>
-                    <h3>Winter Bingo</h3>
-                    <p>Complete activities and fill your bingo card.</p>
-                    <span class="explore">View bingo →</span>
-                </a>
-
-                <a class="card" href="standings.html">
-                    <span class="icon">📊</span>
-                    <h3>Leaderboards</h3>
-                    <p>See who's leading the Winter Rush Championship.</p>
-                    <span class="explore">View standings →</span>
-                </a>
-
-            </div>
-        </section>
-
-    </main>
-
-    <footer>
-        <p>Arizona Women's Rugby | Winter Rush Championship</p>
-        <p>2026–2027</p>
-    </footer>
-
-</body>
-</html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Winter Rush Championship</title><link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1726;color:#f1f5f9;font-family:Arial,sans-serif} .public-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:20px 5%;background:#152438;border-bottom:1px solid #30465e}.public-header nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.public-header a{color:#9bd8ff;text-decoration:none}.public-header .login{background:#9bd8ff;color:#0d1726;padding:10px 16px;border-radius:8px;font-weight:bold}.public-main{max-width:1150px;margin:auto;padding:24px 20px 50px}.public-hero{text-align:center;background:linear-gradient(120deg,#203b55,#152438);border:1px solid #30465e;border-radius:18px;padding:36px 18px}.public-hero h1{font-size:clamp(28px,5vw,44px);margin:12px 0}.eyebrow{color:#9bd8ff;letter-spacing:2px;font-size:12px}.muted{color:#a8bbd0;font-size:14px;line-height:1.5}.overview,.public-grid{display:grid;gap:14px;margin:20px 0}.overview{grid-template-columns:repeat(4,1fr)}.public-grid{grid-template-columns:repeat(3,1fr)}.tile,.public-card,.team-panel{background:#152438;border:1px solid #30465e;border-radius:14px;padding:20px}.tile{text-align:center}.value{color:#9bd8ff;font-size:30px;font-weight:bold}.public-card{display:block;color:inherit;text-decoration:none;transition:.2s}.public-card:hover,.public-card:focus-visible{border-color:#9bd8ff;transform:translateY(-2px)}.public-card h3{margin:10px 0}.public-card .preview{min-height:44px;margin:12px 0;color:#f1f5f9}.public-card .explore{color:#9bd8ff;font-size:13px}.team-row-public{display:flex;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid #30465e}.team-row-public:last-child{border:0}.team-row-public strong:last-child{margin-left:auto;color:#9bd8ff}.public-main h2{margin-top:30px}.public-footer{text-align:center;padding:24px;color:#a8bbd0}.public-main a:focus-visible{outline:2px solid #9bd8ff;outline-offset:3px}@media(max-width:700px){.overview,.public-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tile,.public-card{padding:14px}.public-header nav{gap:12px}.value{font-size:24px}}
+</style></head><body>
+<header class="public-header"><div class="logo">❄ WINTER RUSH</div><nav><a href="index.html">Home</a><a href="standings.html">Standings</a><a href="rules.html">Rules</a><a class="login" id="loginLink" href="login.html">Player Login</a></nav></header>
+<main class="public-main"><section class="public-hero"><div class="eyebrow">ARIZONA WOMEN'S RUGBY</div><h1>Winter Rush Championship</h1><p>Train together. Compete together. Come back stronger.</p><p id="weekStatus" class="eyebrow">2026–2027 Winter Season</p><div class="muted">December 1 – January 15 · Spectator dashboard</div></section>
+<section class="overview" aria-label="Competition overview"><div class="tile"><div class="value" id="teams">—</div><div class="muted">Teams</div></div><div class="tile"><div class="value" id="players">—</div><div class="muted">Competitors</div></div><div class="tile"><div class="value" id="points">—</div><div class="muted">Team Cup points</div></div><div class="tile"><div class="value" id="activities">—</div><div class="muted">Activities logged</div></div></section>
+<h2>Live Standings</h2><p class="muted">Follow the competition without logging in. Select a card to see its leaderboard.</p><section class="public-grid" id="cards"></section>
+<h2>Current Team Standings</h2><section class="team-panel" id="teamList" aria-live="polite">Loading standings…</section><p class="muted" id="updated" aria-live="polite">Loading live scores…</p><p><a href="rules.html" style="color:#9bd8ff">View competition rules →</a></p></main><footer class="public-footer">Arizona Women's Rugby | Winter Rush Championship<br>2026–2027</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js"></script><script>
+const configs=[['team','🏆','Team Cup','get_team_leaderboard','team_name','team_points','team_rank'],['individual','👤','Individual','get_individual_leaderboard','display_name','personal_points','personal_rank'],['partner','🤝','Partner Cup','get_partner_leaderboard','member_names','total_points','partner_rank'],['mafia','🧩','Rush Mafia','get_mafia_leaderboard','display_name','personal_points','mafia_rank'],['passing','🎯','Passing Mania','get_passing_leaderboard','display_name','passing_points','passing_rank'],['bingo','🎲','Winter Bingo','get_bingo_leaderboard','display_name','personal_points','bingo_rank']];
+const el=id=>document.getElementById(id), fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+for(const [key,icon,title] of configs){const a=document.createElement('a');a.className='public-card';a.href='standings.html?tab='+key;const i=document.createElement('div');i.style.fontSize='28px';i.textContent=icon;const h=document.createElement('h3');h.textContent=title;const p=document.createElement('div');p.className='preview';p.id='preview-'+key;p.textContent='Loading scores…';const s=document.createElement('span');s.className='explore';s.textContent='View standings →';a.append(i,h,p,s);el('cards').append(a);}
+let refreshing=false;
+async function refresh(){if(refreshing)return;refreshing=true;let failures=0;try{await Promise.all(configs.map(async ([key,icon,title,rpc,name,score,rank])=>{try{const {data,error}=await db.rpc(rpc);if(error)throw error;if(!Array.isArray(data))throw Error('Invalid standings');const leaders=data.filter(r=>Number(r[rank])===1&&Number(r[score])>0);el('preview-'+key).textContent=leaders.length?(leaders.length>1?leaders.length+' tied for first':(leaders[0].nickname||leaders[0][name]))+' · '+fmt(leaders[0][score])+' pts':'No points yet';if(key==='team'){el('teams').textContent=fmt(data.length);for(const [id,field] of [['players','player_count'],['points','team_points'],['activities','activity_count']])el(id).textContent=fmt(data.reduce((s,r)=>s+Number(r[field]||0),0));el('teamList').replaceChildren();if(!data.length)el('teamList').textContent='No active teams.';for(const r of data){const row=document.createElement('div');row.className='team-row-public';for(const v of ['#'+r.team_rank,r.team_name,fmt(r.team_points)+' pts']){const t=document.createElement('strong');t.textContent=v;row.append(t);}el('teamList').append(row);}}}catch(e){failures++;console.error(rpc,e);el('preview-'+key).textContent='Scores temporarily unavailable';if(key==='team'){el('teamList').textContent='Unable to load team standings.';for(const id of ['teams','players','points','activities'])el(id).textContent='—';}}}));el('updated').textContent=(failures?'Some scores unavailable. Checked: ':'Last refreshed: ')+new Date().toLocaleTimeString('en-US',{timeZone:'America/Phoenix'})+' (Arizona time) · Updates every minute';}finally{refreshing=false;}}
+async function init(){try{const {data}=await db.auth.getSession();if(data?.session){el('loginLink').href='dashboard.html';el('loginLink').textContent='My Dashboard';}}catch(e){console.error(e);}try{const {data,error}=await db.rpc('get_public_competition_weeks');if(error)throw error;const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Phoenix',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const w=data.find(w=>today>=w.start_date&&today<=w.end_date);if(w)el('weekStatus').textContent='Week '+w.week_number+' of '+data.length;else if(data.length)el('weekStatus').textContent=today<data[0].start_date?'Competition begins soon':'Competition complete';}catch(e){console.error(e);}await refresh();}init();setInterval(()=>{if(!document.hidden)refresh();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+</script></body></html>

@@ -660,12 +660,7 @@ async function switchTab(tab) {
         return;
     }
 
-    if (tab !== "team" && myPlayerId === null) {
 
-        alert("Log in to view these standings.");
-        return;
-
-    }
 
     currentTab = tab;
     document.getElementById("myMafiaBonus").hidden = tab !== "mafia";
@@ -987,12 +982,12 @@ async function loadPartnerLeaderboard() {
     try {
         const [ranking, profile] = await Promise.all([
             db.rpc("get_partner_leaderboard"),
-            db.rpc("get_partner_profile", {p_week_id: null})
+            myPlayerId !== null ? db.rpc("get_partner_profile", {p_week_id: null}) : Promise.resolve({data: null, error: null})
         ]);
         if (ranking.error) throw ranking.error;
         if (profile.error) throw profile.error;
         const groups = ranking.data || [];
-        const ownId = profile.data.partner_group_id;
+        const ownId = profile.data?.partner_group_id ?? null;
         document.getElementById("totalTeams").textContent = groups.length;
         document.getElementById("totalPoints").textContent = formatPoints(groups.reduce((sum, g) => sum + Number(g.total_points || 0), 0));
         document.getElementById("totalActivities").textContent = formatPoints(groups.reduce((sum, g) => sum + Number(g.planned_points || 0), 0));
@@ -1136,9 +1131,9 @@ async function loadMafiaLeaderboard() {
     for (const id of ["totalTeams","totalPoints","totalActivities","mafiaBonusTotal"]) document.getElementById(id).textContent = "—";
     try {
         if (!mafiaWeeksLoaded) {
-            const {data, error} = await db.rpc("get_mafia_puzzles");
+            const {data, error} = await db.rpc("get_public_competition_weeks");
             if (error) throw error;
-            for (const week of data.weeks || []) {
+            for (const week of data || []) {
                 const option = document.createElement("option");
                 option.value = String(week.week_id);
                 option.textContent = "Week " + week.week_number + " · " + week.start_date + " – " + week.end_date;

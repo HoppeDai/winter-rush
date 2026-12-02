@@ -1,4 +1,3 @@
-
 <!DOCTYPE html> 
 <html lang="en">
 <head>
@@ -268,6 +267,24 @@
                 letter-spacing: 1px;
             }
         }
+        [hidden] { display: none !important; }
+    .team-overview { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .score-grid, .quick-links { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    a.competition-card { display:block; text-decoration:none; color:inherit; }
+    a.score-card { display:flex; align-items:center; gap:14px; }
+    .score-info { flex:1; min-width:0; }
+    .score-info h3 { margin:0 0 6px; }
+    .score-number { text-align:right; flex-shrink:0; }
+    .score-number .stat-value { margin:0; font-size:28px; }
+    .quick-links { margin-top:16px; }
+    .quick-links h3 { margin:0 0 8px; }
+    @media(max-width:700px) {
+      .score-grid { grid-template-columns:1fr; }
+      .score-card { padding:16px; }
+      .score-card .competition-icon { font-size:25px; }
+      .dashboard-nav { flex-wrap:wrap; }
+      .nav-actions { flex-wrap:wrap; }
+    }
     </style>
 </head>
 
@@ -303,91 +320,26 @@
         </div>
     </section>
 
-    <section class="stats-grid">
-
-    <div class="stat-card">
-        <div class="muted">Personal Points</div>
-        <div class="stat-value" id="personalPoints">—</div>
-        <div class="muted">Team Cup contribution</div>
-    </div>
-
-    <div class="stat-card">
-        <div class="muted">Team Rank</div>
-        <div class="stat-value" id="teamRank">—</div>
-        <div class="muted" id="teamRankDetail"></div>
-    </div>
-
-    <div class="stat-card">
-        <div class="muted">Partner Points</div>
-        <div class="stat-value" id="partnerPoints">—</div>
-        <div class="muted" id="partnerRankDetail"></div>
-    </div>
-
-    <div class="stat-card">
-        <div class="muted">Personal Rank</div>
-        <div class="stat-value" id="personalRank">—</div>
-        <div class="muted" id="personalRankDetail"></div>
-    </div>
-
-    <div class="stat-card">
-        <div class="muted">Team Points</div>
-        <div class="stat-value" id="teamPoints">—</div>
-        <div class="muted">Combined team score</div>
-    </div>
-
-    <div class="stat-card">
-        <div class="muted">Activities Logged</div>
-        <div class="stat-value" id="activityCount">—</div>
-        <div class="muted">Competition total</div>
-    </div>
-
-</section>
-
-    <button class="log-button"
-    onclick="window.location.href='activity.html'">
-    + Log an Activity
-</button>
-
-    <h2 class="section-heading">Your Competitions</h2>
-
-    <section class="competition-grid">
-
-        <div class="competition-card" onclick="window.location.href='team.html'">
-            <div class="competition-icon">🏆</div>
-            <h3>Team Cup</h3>
-            <div class="muted">Earn points for your team.</div>
-        </div>
-
-        <div class="competition-card" onclick="window.location.href='partner.html'">
-            <div class="competition-icon">🤝</div>
-            <h3>Partner Cup</h3>
-            <div class="muted">Complete weekly commitments together.</div>
-        </div>
-
-        <div class="competition-card" onclick="window.location.href='mafia.html'">
-            <div class="competition-icon">🧩</div>
-            <h3>Rush Mafia</h3>
-            <div class="muted">Solve puzzles and earn bonus points.</div>
-        </div>
-
-        <div class="competition-card" onclick="window.location.href='passing.html'">
-            <div class="competition-icon">🎯</div>
-            <h3>Passing Mania</h3>
-            <div class="muted">Track your accurate passes.</div>
-        </div>
-
-        <div class="competition-card" onclick="window.location.href='bingo.html'">
-            <div class="competition-icon">❄️</div>
-            <h3>Winter Bingo</h3>
-            <div class="muted">Complete your winter bingo card.</div>
-        </div>
-
-        <div class="competition-card" onclick="window.location.href='standings.html'">
-            <div class="competition-icon">📊</div>
-            <h3>Leaderboards</h3>
-            <div class="muted">See competition standings.</div>
-        </div>
-
+    <h2 class="section-heading">🏆 Team Cup Overview</h2>
+    <section class="stats-grid team-overview">
+        <div class="stat-card"><div class="muted">Your Team Contribution</div><div class="stat-value" id="personalPoints">—</div><div class="muted">Points you've earned for your team</div></div>
+        <div class="stat-card"><div class="muted">Team Total</div><div class="stat-value" id="teamPoints">—</div><div class="muted">Combined team score</div></div>
+        <div class="stat-card"><div class="muted">Team Rank</div><div class="stat-value" id="teamRank">—</div><div class="muted" id="teamRankDetail"></div></div>
+        <div class="stat-card"><div class="muted">Individual Rank</div><div class="stat-value" id="personalRank">—</div><div class="muted" id="personalRankDetail"></div></div>
+    </section>
+    <button class="log-button" onclick="window.location.href='activity.html'">+ Log an Activity</button>
+    <p class="muted">Activities logged: <span id="activityCount">—</span></p>
+    <h2 class="section-heading">Your Competition Standings</h2>
+    <p class="muted">Overall scores for each competition. These points are separate from Team Cup contributions.</p>
+    <section class="competition-grid score-grid">
+        <a class="competition-card score-card" href="partner.html"><div class="competition-icon">🤝</div><div class="score-info"><h3>Partner Cup</h3><div class="muted" id="partnerRankDetail">Loading rank…</div></div><div class="score-number"><div class="stat-value" id="partnerPoints">—</div><div class="muted">Group points</div></div><span aria-hidden="true">›</span></a>
+        <a class="competition-card score-card" href="mafia.html"><div class="competition-icon">🧩</div><div class="score-info"><h3>Rush Mafia</h3><div class="muted" id="mafiaRankDetail">Loading rank…</div></div><div class="score-number"><div class="stat-value" id="mafiaPoints">—</div><div class="muted">Puzzle points</div></div><span aria-hidden="true">›</span></a>
+        <a class="competition-card score-card" href="passing.html"><div class="competition-icon">🎯</div><div class="score-info"><h3>Passing Mania</h3><div class="muted" id="passingRankDetail">Loading rank…</div></div><div class="score-number"><div class="stat-value" id="passingPoints">—</div><div class="muted">Passing points</div></div><span aria-hidden="true">›</span></a>
+        <a class="competition-card score-card" href="bingo.html"><div class="competition-icon">❄️</div><div class="score-info"><h3>Winter Bingo</h3><div class="muted" id="bingoRankDetail">Loading rank…</div></div><div class="score-number"><div class="stat-value" id="bingoPoints">—</div><div class="muted">Bingo points</div></div><span aria-hidden="true">›</span></a>
+    </section>
+    <section class="competition-grid quick-links">
+        <a class="competition-card" href="team.html"><h3>🏆 My Team</h3><div class="muted">Team profile and members</div></a>
+        <a class="competition-card" href="standings.html"><h3>📊 Leaderboards</h3><div class="muted">All competition standings</div></a>
     </section>
 
     <section class="weekly-card">
@@ -515,7 +467,7 @@
             weekText = "Competition complete";
         } else {
             const week = Math.floor(
-                (current - start) / 604800000
+                (current - Date.parse("2026-11-30")) / 604800000
             ) + 1;
 
             weekText = "Week " + week +
@@ -527,8 +479,12 @@
 
         document.getElementById("loadingMessage").hidden = true;
         document.getElementById("dashboard").hidden = false;
-        await loadDashboardStats();
-        await loadPartnerStats();
+        await Promise.allSettled([
+            loadDashboardStats(), loadPartnerStats(),
+            loadCompetitionStats(player.id, "mafia", "get_mafia_leaderboard", "personal_points", "mafia_rank", {p_week_id:null}),
+            loadCompetitionStats(player.id, "passing", "get_passing_leaderboard", "passing_points", "passing_rank"),
+            loadCompetitionStats(player.id, "bingo", "get_bingo_leaderboard", "personal_points", "bingo_rank", {p_week_id:null})
+        ]);
     }
 
     document.getElementById("logoutButton")
@@ -598,11 +554,12 @@ async function loadPartnerStats() {
 
     if (error || !data) {
         console.error("Partner stats:", error);
+        document.getElementById("partnerRankDetail").textContent = "Unable to load standings";
         return;
     }
 
     document.getElementById("partnerPoints")
-        .textContent = data.standing?.total_points ?? 0;
+        .textContent = data.standing ? Number(data.standing.total_points || 0).toLocaleString("en-US", {maximumFractionDigits:2}) : "—";
 
     document.getElementById("partnerRankDetail")
         .textContent = data.standing?.partner_rank
@@ -611,6 +568,21 @@ async function loadPartnerStats() {
 
 }
     
+async function loadCompetitionStats(playerId, key, rpc, pointsField, rankField, args = {}) {
+    const points = document.getElementById(key + "Points");
+    const rank = document.getElementById(key + "RankDetail");
+    try {
+        const {data,error} = await db.rpc(rpc,args);
+        if (error) throw error;
+        const me = (data || []).find(p => String(p.player_id) === String(playerId));
+        if (!me) { rank.textContent = "Unranked"; return; }
+        points.textContent = Number(me[pointsField] || 0).toLocaleString("en-US", {maximumFractionDigits:2});
+        rank.textContent = me[rankField] == null ? "Unranked" : "Rank #" + me[rankField];
+    } catch(error) {
+        console.error(key + " standings:",error);
+        rank.textContent = "Unable to load standings";
+    }
+}
 </script>
 
 </body>

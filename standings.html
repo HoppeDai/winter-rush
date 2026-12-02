@@ -455,7 +455,9 @@
 
         }
 
-        await loadLeaderboard();
+        const requestedTab = new URLSearchParams(window.location.search).get("tab");
+        if (["team", "individual", "partner", "passing", "bingo", "mafia"].includes(requestedTab)) await switchTab(requestedTab);
+        else await loadLeaderboard();
 
     }
 

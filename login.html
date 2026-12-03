@@ -183,6 +183,14 @@
                 font-size: 16px;
             }
         }
+        .login-wrapper { flex-direction: column; gap: 50px; padding-top: 40px; padding-bottom: 40px; }
+        .announcements { width: 100%; max-width: 680px; box-sizing: border-box; background: #152438; border: 1px solid #30465e; border-radius: 18px; padding: 26px; }
+        .announcements[hidden] { display: none !important; }
+        .announcements h2 { margin: 0 0 16px; color: #9bd8ff; }
+        .announcement { border-top: 1px solid #30465e; padding: 16px 0; }
+        .announcement h3 { margin: 8px 0; }
+        .announcement p { white-space: pre-wrap; line-height: 1.6; overflow-wrap: anywhere; }
+        .announcement time { color: #a8bbd0; font-size: 13px; }
     </style>
 </head>
 
@@ -260,6 +268,10 @@
         </p>
 
     </div>
+    <section class="announcements" id="announcements" hidden aria-label="Announcements">
+        <h2>📢 Announcements</h2>
+        <div id="announcementList"></div>
+    </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -416,6 +428,28 @@
         }
     });
 
+    async function loadAnnouncements() {
+        try {
+            const {data, error} = await db.rpc("get_winter_announcements");
+            if (error) throw error;
+            if (!data?.length) return;
+            const list = document.getElementById("announcementList");
+            for (const item of data) {
+                const article = document.createElement("article");
+                article.className = "announcement";
+                const date = document.createElement("time");
+                date.textContent = new Date(item.publish_at).toLocaleDateString("en-US", {month:"short",day:"numeric",timeZone:"America/Phoenix"});
+                const title = document.createElement("h3");
+                title.textContent = (item.pinned ? "📌 " : "") + item.title;
+                const body = document.createElement("p");
+                body.textContent = item.body;
+                article.append(date,title,body);
+                list.append(article);
+            }
+            document.getElementById("announcements").hidden = false;
+        } catch (error) { console.warn("Announcements unavailable", error); }
+    }
+    loadAnnouncements();
 </script>
 
 </body>

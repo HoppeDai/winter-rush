@@ -270,6 +270,10 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+        .followup { margin-top: 16px; padding: 14px; border: 1px solid #405873; border-radius: 10px; background: #0d1726; }
+        .followup p { margin: 0 0 12px; line-height: 1.5; }
+        .followup a { color: #9bd8ff; font-weight: bold; text-decoration: underline; }
+        .followup button { float: right; background: transparent; color: #a8bbd0; border: 0; cursor: pointer; font: inherit; }
     </style>
 </head>
 
@@ -343,7 +347,7 @@
                 <h3>Did you train with anyone?</h3>
 
                 <p class="muted">
-                    Earn 10 additional points for each
+                    Earn 15 additional points for each
                     Winter Rush participant who completed
                     this activity with you.
                 </p>
@@ -410,6 +414,11 @@
             </button>
 
             <p id="message" role="status"></p>
+            <div id="followup" class="followup" hidden>
+                <button type="button" id="dismissFollowup" aria-label="Dismiss reminder">Dismiss</button>
+                <p id="followupText"></p>
+                <a id="followupLink"></a>
+            </div>
 
         </form>
 
@@ -450,6 +459,22 @@
     const teammateSection = document.getElementById("teammateSection");
     const teammateSearch = document.getElementById("teammateSearch");
 
+
+    const followup = document.getElementById("followup");
+    document.getElementById("dismissFollowup").onclick = () => { followup.hidden = true; };
+    function showFollowup(activity) {
+        const id = Number(activity.id), category = Number(activity.category_id);
+        const passing = id === 17;
+        const partner = [1, 2].includes(category) || [14, 15, 22, 26].includes(id);
+        followup.hidden = !(passing || partner);
+        if (followup.hidden) return;
+        document.getElementById("followupText").textContent = passing
+            ? "Completed accurate passes? Remember to log them in Passing Mania too."
+            : "Remember to record this workout in Partner Cup if you haven't already.";
+        const link = document.getElementById("followupLink");
+        link.href = passing ? "passing.html" : "partner.html";
+        link.textContent = passing ? "Go to Passing Mania →" : "Go to Partner Cup →";
+    }
 
     // Arizona date
 
@@ -817,7 +842,7 @@
 
             if (activity.teammate_bonus_allowed) {
 
-                bonus = selectedTeammates.size * 10;
+                bonus = selectedTeammates.size * 15;
             }
         }
 
@@ -939,6 +964,7 @@
                     : []
         };
 
+        followup.hidden = true;
         setSubmitting(true);
 
         message.textContent = "";
@@ -966,6 +992,8 @@
             message.textContent =
                 "Activity submitted successfully! +" +
                 formatPoints(earned) + " points earned.";
+
+            showFollowup(activity);
 
             await loadHistory();
 
@@ -995,6 +1023,7 @@
     );
 
     if (!confirmed) return;
+    followup.hidden = true;
 
     button.disabled = true;
     button.textContent = "Deleting...";

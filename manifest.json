@@ -1,0 +1,17 @@
+{
+  "name": "Winter Rush Championship",
+  "short_name": "Winter Rush",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1726",
+  "theme_color": "#0d1726",
+  "icons": [
+    {
+      "src": "./winter-rush-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 const WinterRushNotifications = (() => {
-    const VAPID_PUBLIC_KEY = "PASTE_YOUR_PUBLIC_KEY_HERE";
+    const VAPID_PUBLIC_KEY = "BPn4b3ig23uidNwp0A1fpip6zoGxN0j0ptAWZmdfJ8Om37P4AFFTsAw3olLhfyVo4QiHYM7CwPpxLUDQVDLAhNI";
 
     function isInstalled() {
         return window.matchMedia("(display-mode: standalone)").matches

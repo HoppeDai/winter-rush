@@ -145,14 +145,26 @@ const WinterRushNotifications = (() => {
         };
     }
 
-    return {
-        initialize,
-        isInstalled,
-        isSupported,
-        getPreferences,
-        savePreferences,
-        enable,
-        disable,
-        getDeviceStatus
-    };
+    async function logout() {
+    await disable();
+
+    const { error } = await db.auth.signOut();
+
+    if (error) throw error;
+
+    sessionStorage.removeItem("guestMode");
+    window.location.href = "./login.html";
+}
+
+return {
+    initialize,
+    isInstalled,
+    isSupported,
+    getPreferences,
+    savePreferences,
+    enable,
+    disable,
+    getDeviceStatus,
+    logout
+};
 })();

@@ -595,7 +595,7 @@ async function loadCompetitionStats(playerId, key, rpc, pointsField, rankField, 
                 "get_notification_preferences"
             );
 
-            if (error || !data?.is_admin) return;
+            if (error || !data) return;
 
             await WinterRushNotifications.initialize();
             await WinterRushOnboarding.show();

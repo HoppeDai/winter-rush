@@ -285,6 +285,14 @@
       .dashboard-nav { flex-wrap:wrap; }
       .nav-actions { flex-wrap:wrap; }
     }
+    
+    .weekly-track {height:8px;background:#203951;border-radius:8px;overflow:hidden;margin:16px 0;}
+    #weeklyFill {height:100%;width:0;background:#9bd8ff;}
+    .weekly-row {display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #30465e;color:inherit;text-decoration:none;}
+    .weekly-row:last-child {border-bottom:0;}
+    .weekly-row .weekly-detail {flex:1;min-width:0;}
+    .weekly-score {text-align:right;color:#9bd8ff;font-weight:bold;}
+    .weekly-row:hover {color:#9bd8ff;}
     </style>
 </head>
 
@@ -343,23 +351,12 @@
     </section>
 
     <section class="weekly-card">
-
-        <h2>Weekly Activity</h2>
-
-        <div class="week-grid">
-            <div class="day"><div class="activity-bar"></div>Mon</div>
-            <div class="day"><div class="activity-bar"></div>Tue</div>
-            <div class="day"><div class="activity-bar"></div>Wed</div>
-            <div class="day"><div class="activity-bar"></div>Thu</div>
-            <div class="day"><div class="activity-bar"></div>Fri</div>
-            <div class="day"><div class="activity-bar"></div>Sat</div>
-            <div class="day"><div class="activity-bar"></div>Sun</div>
-        </div>
-
-        <div class="muted">
-            Activity tracking coming soon.
-        </div>
-
+        <h2>Your Weekly Progress</h2>
+        <label class="muted" for="progressWeek">Competition week</label>
+        <select class="nav-button" id="progressWeek" disabled></select>
+        <p id="weeklyStatus" class="muted" role="status">Loading weekly progress…</p>
+        <div class="weekly-track"><div id="weeklyFill"></div></div>
+        <div id="weeklyRows"></div>
     </section>
 
 </main>
@@ -390,6 +387,68 @@
 <script src="supabase.js"></script>
 
 <script>
+
+
+    async function loadWeeklyProgress(player) {
+        const select = document.getElementById("progressWeek");
+        const status = document.getElementById("weeklyStatus");
+        const rows = document.getElementById("weeklyRows");
+        const fill = document.getElementById("weeklyFill");
+        const fmt = n => Number(n || 0).toLocaleString("en-US", {maximumFractionDigits:2});
+        const today = new Intl.DateTimeFormat("en-CA", {timeZone:"America/Phoenix",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+        const part = k => today.find(p=>p.type===k).value;
+        const date = `${part("year")}-${part("month")}-${part("day")}`;
+        try {
+            const {data,error} = await db.rpc("get_public_competition_weeks");
+            if(error) throw error;
+            const weeks = (data || []).filter(w=>w.start_date<=date).sort((a,b)=>a.week_number-b.week_number);
+            if(!weeks.length) {status.textContent="No competition weeks available yet.";return;}
+            for(const w of weeks) select.add(new Option(`Week ${w.week_number} · ${w.start_date} – ${w.end_date}`,String(w.week_id)));
+            select.value=String((weeks.find(w=>w.start_date<=date && w.end_date>=date)||weeks[weeks.length-1]).week_id);
+            const config = [
+                ["Team Cup","🏆","team.html","get_weekly_team_leaderboard","team_points","team_id",player.team_id,"team total"],
+                ["Individual","👤","activity.html","get_weekly_individual_leaderboard","personal_points","player_id",player.id,"points"],
+                ["Partner Cup","🤝","partner.html","get_weekly_partner_leaderboard","total_points","partner_group_id",null,"group points"],
+                ["Passing Mania","🎯","passing.html","get_weekly_passing_leaderboard","passing_points","player_id",player.id,"points"],
+                ["Winter Bingo","❄️","bingo.html","get_bingo_leaderboard","personal_points","player_id",player.id,"points"],
+                ["Rush Mafia","🧩","mafia.html","get_mafia_leaderboard","personal_points","player_id",player.id,"points"]
+            ];
+            async function refresh() {
+                select.disabled=true; rows.replaceChildren(); fill.style.width="0%"; status.textContent="Loading weekly progress…";
+                const args={p_week_id:Number(select.value)};
+                try {
+                    const result=await db.rpc("get_my_weekly_participation",args);
+                    if(result.error) throw result.error;
+                    const participation=result.data||[];
+                    if(!participation.length) throw new Error("No participation data for this week");
+                    const eligible=participation.filter(p=>p.eligible);
+                    const count=eligible.filter(p=>p.participated).length;
+                    status.textContent=`${count} / ${eligible.length} eligible competitions participated in`;
+                    fill.style.width=(eligible.length?100*count/eligible.length:0)+"%";
+                    const profile=await Promise.resolve(db.rpc("get_partner_profile",args)).catch(()=>({error:true}));
+                    const groupId=profile.error?null:profile.data?.partner_group_id;
+                    const scores=await Promise.allSettled(config.map(c=>db.rpc(c[3],args)));
+                    config.forEach((c,i)=>{
+                        const p=participation.find(x=>x.competition===c[0]);
+                        const a=document.createElement("a"); a.className="weekly-row";a.href=c[2];
+                        const icon=document.createElement("span");icon.textContent=c[1];
+                        const detail=document.createElement("div");detail.className="weekly-detail";
+                        const name=document.createElement("strong");name.textContent=c[0];
+                        const note=document.createElement("div");note.className="muted";note.textContent=!p?"Unavailable":!p.eligible?"Not applicable / unavailable":p.participated?"✓ Participated":"Not started";
+                        detail.append(name,note);
+                        const score=document.createElement("div");score.className="weekly-score";
+                        const result=scores[i];const id=i===2?groupId:c[6];
+                        const entry=result.status==="fulfilled"&&!result.value.error&&id!=null?(result.value.data||[]).find(x=>String(x[c[5]])===String(id)):null;
+                        score.textContent=p?.eligible&&entry?`${fmt(entry[c[4]])} ${c[7]}`:"—";
+                        a.append(icon,detail,score);rows.append(a);
+                    });
+                } catch(e) {console.error("Weekly progress",e);status.textContent="Unable to load weekly progress. Try selecting the week again.";}
+                finally {select.disabled=false;}
+            }
+            select.addEventListener("change",refresh);
+            await refresh();
+        } catch(e) {console.error("Weekly weeks",e);status.textContent="Unable to load competition weeks. Refresh the page to retry.";}
+    }
 
     function comingSoon() {
         alert("This feature is coming soon!");
@@ -480,7 +539,7 @@
         document.getElementById("loadingMessage").hidden = true;
         document.getElementById("dashboard").hidden = false;
         await Promise.allSettled([
-            loadDashboardStats(), loadPartnerStats(),
+            loadDashboardStats(), loadPartnerStats(), loadWeeklyProgress(player),
             loadCompetitionStats(player.id, "mafia", "get_mafia_leaderboard", "personal_points", "mafia_rank", {p_week_id:null}),
             loadCompetitionStats(player.id, "passing", "get_passing_leaderboard", "passing_points", "passing_rank"),
             loadCompetitionStats(player.id, "bingo", "get_bingo_leaderboard", "personal_points", "bingo_rank", {p_week_id:null})

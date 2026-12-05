@@ -324,12 +324,16 @@
 
     </div>
 
-    <section id="mafiaFilter" hidden style="margin-bottom:20px">
+    <section id="mafiaFilter" style="margin-bottom:20px">
         <label for="mafiaWeek" class="muted">Competition week</label>
         <select id="mafiaWeek" class="refresh-button" style="margin-left:8px;max-width:100%"><option value="">Overall</option></select>
-        <p class="muted" id="mafiaWeekNote">Hidden-feedback puzzle scores appear after their deadlines.</p>
+        <p class="muted" id="mafiaWeekNote" hidden>Hidden-feedback puzzle scores appear after their deadlines.</p>
     </section>
-    <section class="summary-grid">
+    <section class="summary-card" style="margin-bottom:20px" aria-live="polite">
+<div class="muted">Participation</div><div id="participationText" class="summary-value" style="font-size:22px">—</div>
+<div class="progress-track" style="margin-top:12px"><div id="participationFill" class="progress-fill" style="width:0%"></div></div>
+</section>
+<section class="summary-grid">
 
         <div class="summary-card">
             <div class="muted" id="summaryLabel">Teams</div>
@@ -348,7 +352,7 @@
 
     </section>
 
-    <section class="summary-card" id="passingBonusSummary" hidden style="margin-bottom: 20px;"><div class="muted">Total Team Cup bonuses earned through passing</div><div class="summary-value" id="passingBonusTotal">—</div><p class="muted">100 points per qualifying day, maximum 300 per player per competition week. Personal passing points are unlimited.</p></section>
+    <section class="summary-card" id="passingBonusSummary" hidden style="margin-bottom: 20px;"><div class="muted">Total Team Cup bonuses earned through passing</div><div class="summary-value" id="passingBonusTotal">—</div><p class="muted">Earn 100 points for every cumulative set of 25 accurate passes in each of the six passing categories, up to 300 per player per competition week. Personal passing points are unlimited.</p></section>
     <section class="summary-card" id="bingoBonusSummary" hidden style="margin-bottom:20px"><div class="muted">Total Team Cup bonuses earned through Bingo</div><div class="summary-value" id="bingoBonusTotal">—</div><p class="muted">Weekly maximum: 500 personal points and 400 Team Cup points.</p></section>
     <section class="summary-card" id="mafiaBonusSummary" hidden style="margin-bottom:20px">
         <div class="muted">Total Team Cup points earned through Rush Mafia</div><div class="summary-value" id="mafiaBonusTotal">—</div>
@@ -395,7 +399,8 @@
 
     </div>
 
-    <p class="muted" id="lastUpdated"></p>
+    <button class="refresh-button" id="viewAll" hidden style="width:100%;margin-top:10px" aria-expanded="false">View All</button>
+<p class="muted" id="lastUpdated"></p>
 
 </main>
 
@@ -404,152 +409,7 @@
 
 <script>
 
-    let myTeamId = null;
-    let myPlayerId = null;
-    let currentTab = "team";
-
-    function formatPoints(value) {
-
-        return Number(value || 0).toLocaleString("en-US", {
-            maximumFractionDigits: 2
-        });
-
-    }
-
-
-    // Identify logged-in player's team
-
-    async function initialize() {
-
-        try {
-
-            const { data: { session } } =
-                await db.auth.getSession();
-
-            if (session) {
-
-                const { data: player } =
-                    await db.from("players")
-                        .select("id, team_id")
-                        .eq("user_id", session.user.id)
-                        .single();
-
-                if (player) {
-
-                    myTeamId = player.team_id;
-                    myPlayerId = player.id;
-
-                    const backLink =
-                        document.getElementById("backLink");
-
-                    backLink.href = "dashboard.html";
-                    backLink.textContent = "← Dashboard";
-
-                }
-
-            }
-
-        } catch (error) {
-
-            console.error(error);
-
-        }
-
-        const requestedTab = new URLSearchParams(window.location.search).get("tab");
-        if (["team", "individual", "partner", "passing", "bingo", "mafia"].includes(requestedTab)) await switchTab(requestedTab);
-        else await loadLeaderboard();
-
-    }
-
-
-    // Retrieve team standings
-
-    async function loadLeaderboard() {
-
-        const leaderboard =
-            document.getElementById("leaderboard");
-
-        const refreshButton =
-            document.getElementById("refreshButton");
-
-        refreshButton.disabled = true;
-        refreshButton.textContent = "Refreshing...";
-
-        try {
-
-            const { data: teams, error } =
-                await db.rpc("get_team_leaderboard");
-
-            if (error) throw error;
-
-            const totalPoints = teams.reduce(
-                (sum, team) =>
-                    sum + Number(team.team_points || 0), 0
-            );
-
-            const totalActivities = teams.reduce(
-                (sum, team) =>
-                    sum + Number(team.activity_count || 0), 0
-            );
-
-            document.getElementById("totalTeams")
-                .textContent = teams.length;
-
-            document.getElementById("totalPoints")
-                .textContent = formatPoints(totalPoints);
-
-            document.getElementById("totalActivities")
-                .textContent = formatPoints(totalActivities);
-
-            leaderboard.innerHTML = "";
-
-            if (!teams.length) {
-
-                leaderboard.textContent =
-                    "No teams found.";
-
-                return;
-
-            }
-
-            const highestScore = Math.max(
-                0,
-                ...teams.map(team => Number(team.team_points))
-            );
-
-            teams.forEach(team => {
-
-                renderTeam(team, highestScore, leaderboard);
-
-            });
-
-            document.getElementById("lastUpdated")
-                .textContent =
-                    "Last refreshed: " +
-                    new Date().toLocaleString("en-US", {
-                        timeZone: "America/Phoenix"
-                    }) + " (Arizona time)";
-
-        } catch (error) {
-
-            console.error(error);
-
-            leaderboard.textContent =
-                "Unable to load standings: " + error.message;
-
-        } finally {
-
-            refreshButton.disabled = false;
-            refreshButton.textContent = "↻ Refresh";
-
-        }
-
-    }
-
-
-    // Build each team card
-
-    function renderTeam(team, highestScore, leaderboard) {
+function renderTeam(team, highestScore, leaderboard) {
 
         const card = document.createElement("div");
         card.className = "team-card";
@@ -653,222 +513,6 @@
         leaderboard.appendChild(card);
 
     }
-
-
-
-async function switchTab(tab) {
-
-    if (document.getElementById("refreshButton").disabled) {
-        return;
-    }
-
-
-
-    currentTab = tab;
-    document.getElementById("myMafiaBonus").hidden = tab !== "mafia";
-    document.getElementById("mafiaTab").classList.toggle("active", tab === "mafia");
-    document.getElementById("mafiaFilter").hidden = tab !== "mafia";
-    document.getElementById("mafiaBonusSummary").hidden = tab !== "mafia";
-    document.getElementById("mafiaBonusTotal").textContent = "—";
-    document.getElementById("bingoTab").classList.toggle("active", tab === "bingo");
-    document.getElementById("bingoBonusSummary").hidden = tab !== "bingo";
-    document.getElementById("bingoBonusTotal").textContent = "—";
-    document.getElementById("passingTab").classList.toggle("active", tab === "passing");
-    document.getElementById("passingBonusSummary").hidden = tab !== "passing";
-    document.getElementById("pointsSummaryLabel").textContent = tab === "mafia" ? "Mafia Points" : tab === "bingo" ? "Bingo Points" : tab === "passing" ? "Passing Points" : "Total Points";
-    document.getElementById("myActivitiesLabel").textContent = tab === "mafia" ? "Puzzles Completed" : tab === "bingo" ? "Completed Squares" : tab === "passing" ? "Accurate Passes" : "Activities";
-    for (const id of ["totalTeams", "totalPoints", "totalActivities", "passingBonusTotal"]) document.getElementById(id).textContent = "—";
-    document.getElementById("leaderboard").textContent = "Loading standings...";
-    document.getElementById("lastUpdated").textContent = "";
-
-    document.getElementById("teamTab")
-        .classList.toggle("active", tab === "team");
-
-    document.getElementById("individualTab")
-        .classList.toggle("active", tab === "individual");
-
-    document.getElementById("partnerTab")
-        .classList.toggle("active", tab === "partner");
-
-    document.getElementById("personalStanding")
-        .hidden = true;
-
-    const labels = {
-        team: "Teams",
-        individual: "Players",
-        partner: "Partner Groups",
-        passing: "Players",
-        bingo: "Players",
-        mafia: "Players"
-    };
-
-    const titles = {
-        team: "Team Cup Standings",
-        individual: "Top 5 Players",
-        partner: "Top 5 Partner Groups",
-        passing: "Top 5 Passers",
-        bingo: "Top 5 Bingo Players",
-        mafia: "Top 5 Rush Mafia Players"
-    };
-
-    document.getElementById("summaryLabel")
-        .textContent = labels[tab];
-
-    document.getElementById("leaderboardTitle")
-        .textContent = titles[tab];
-
-    document.getElementById("activitySummaryLabel").textContent =
-        tab === "mafia" ? "Puzzles Completed" : tab === "bingo" ? "Completed Squares" : tab === "passing" ? "Accurate Passes" : tab === "partner" ? "Planned Activities" : "Activities Logged";
-
-    await refreshCurrentTab();
-
-}
-
-
-async function refreshCurrentTab() {
-
-    if (currentTab === "individual") {
-
-        await loadIndividualLeaderboard();
-
-    } else if (currentTab === "mafia") {
-        await loadMafiaLeaderboard();
-    } else if (currentTab === "bingo") {
-        await loadBingoLeaderboard();
-    } else if (currentTab === "passing") {
-        await loadPassingLeaderboard();
-    } else if (currentTab === "partner") {
-
-        await loadPartnerLeaderboard();
-
-    } else {
-
-        await loadLeaderboard();
-
-    }
-
-}
-
-
-async function loadIndividualLeaderboard() {
-
-    const leaderboard =
-        document.getElementById("leaderboard");
-
-    const refreshButton =
-        document.getElementById("refreshButton");
-
-    refreshButton.disabled = true;
-    refreshButton.textContent = "Refreshing...";
-
-    try {
-
-        const { data: players, error } =
-            await db.rpc("get_individual_leaderboard");
-
-        if (error) throw error;
-
-        const totalPoints = players.reduce(
-            (sum, player) =>
-                sum + Number(player.personal_points || 0), 0
-        );
-
-        const totalActivities = players.reduce(
-            (sum, player) =>
-                sum + Number(player.activity_count || 0), 0
-        );
-
-        document.getElementById("totalTeams")
-            .textContent = players.length;
-
-        document.getElementById("totalPoints")
-            .textContent = formatPoints(totalPoints);
-
-        document.getElementById("totalActivities")
-            .textContent = formatPoints(totalActivities);
-
-
-        // Show the logged-in player's standing
-
-        const me = players.find(player =>
-            String(player.player_id) === String(myPlayerId)
-        );
-
-        if (me) {
-
-            document.getElementById("personalStanding")
-                .hidden = false;
-
-            document.getElementById("myRank")
-                .textContent = "#" + me.personal_rank;
-
-            document.getElementById("myPoints")
-                .textContent = formatPoints(me.personal_points);
-
-            document.getElementById("myActivities")
-                .textContent = formatPoints(me.activity_count);
-
-        }
-
-
-        // Display the top five players
-
-        leaderboard.innerHTML = "";
-
-        const topPlayers = players
-            .filter(player => Number(player.personal_points) > 0)
-            .slice(0, 5);
-
-        if (!topPlayers.length) {
-
-            leaderboard.textContent =
-                "No points earned yet. Be the first to log an activity!";
-
-        } else {
-
-            const highestScore = Number(
-                topPlayers[0].personal_points
-            );
-
-            topPlayers.forEach(player => {
-
-                renderIndividual(
-                    player,
-                    highestScore,
-                    leaderboard
-                );
-
-            });
-
-        }
-
-        document.getElementById("lastUpdated")
-            .textContent =
-                "Last refreshed: " +
-                new Date().toLocaleString("en-US", {
-                    timeZone: "America/Phoenix"
-                }) + " (Arizona time)";
-
-    } catch (error) {
-
-        console.error(error);
-
-        leaderboard.textContent =
-            "Unable to load individual standings: " +
-            error.message;
-
-        document.getElementById("personalStanding")
-            .hidden = true;
-
-    } finally {
-
-        refreshButton.disabled = false;
-        refreshButton.textContent = "↻ Refresh";
-
-    }
-
-}
-
 
 function renderIndividual(player, highestScore, leaderboard, unit = "activities") {
 
@@ -974,47 +618,6 @@ function renderIndividual(player, highestScore, leaderboard, unit = "activities"
 
 }
 
-
-
-async function loadPartnerLeaderboard() {
-    const leaderboard = document.getElementById("leaderboard");
-    const refreshButton = document.getElementById("refreshButton");
-    refreshButton.disabled = true;
-    refreshButton.textContent = "Refreshing...";
-    try {
-        const [ranking, profile] = await Promise.all([
-            db.rpc("get_partner_leaderboard"),
-            myPlayerId !== null ? db.rpc("get_partner_profile", {p_week_id: null}) : Promise.resolve({data: null, error: null})
-        ]);
-        if (ranking.error) throw ranking.error;
-        if (profile.error) throw profile.error;
-        const groups = ranking.data || [];
-        const ownId = profile.data?.partner_group_id ?? null;
-        document.getElementById("totalTeams").textContent = groups.length;
-        document.getElementById("totalPoints").textContent = formatPoints(groups.reduce((sum, g) => sum + Number(g.total_points || 0), 0));
-        document.getElementById("totalActivities").textContent = formatPoints(groups.reduce((sum, g) => sum + Number(g.planned_points || 0), 0));
-        leaderboard.replaceChildren();
-        const top = groups.filter(g => Number(g.total_points) > 0).slice(0, 5);
-        const own = groups.find(g => String(g.partner_group_id) === String(ownId));
-        if (!top.length) {
-            const note = document.createElement("p");
-            note.className = "muted";
-            note.textContent = "Rankings will appear as partner groups earn points.";
-            leaderboard.appendChild(note);
-        }
-        if (own && !top.some(g => String(g.partner_group_id) === String(ownId))) top.push(own);
-        const highest = Math.max(0, ...groups.map(g => Number(g.total_points || 0)));
-        top.forEach(g => renderPartner(g, highest, leaderboard, ownId));
-        document.getElementById("lastUpdated").textContent = "Last refreshed: " + new Date().toLocaleString("en-US", {timeZone: "America/Phoenix"}) + " (Arizona time)";
-    } catch (error) {
-        console.error(error);
-        leaderboard.textContent = "Unable to load Partner Cup standings: " + error.message;
-    } finally {
-        refreshButton.disabled = false;
-        refreshButton.textContent = "↻ Refresh";
-    }
-}
-
 function renderPartner(group, highestScore, leaderboard, ownId) {
     const isOwn = String(group.partner_group_id) === String(ownId);
     const make = (className, text) => {
@@ -1045,146 +648,81 @@ function renderPartner(group, highestScore, leaderboard, ownId) {
     card.append(row, track);
     leaderboard.appendChild(card);
 }
-
-async function loadPassingLeaderboard() {
-    const leaderboard = document.getElementById("leaderboard");
-    const button = document.getElementById("refreshButton");
-    button.disabled = true;
-    button.textContent = "Refreshing...";
-    try {
-        const {data, error} = await db.rpc("get_passing_leaderboard");
-        if (error) throw error;
-        const players = data || [];
-        const sum = key => formatPoints(players.reduce((n,p) => n + Number(p[key] || 0), 0));
-        document.getElementById("totalTeams").textContent = players.length;
-        document.getElementById("totalPoints").textContent = sum("passing_points");
-        document.getElementById("totalActivities").textContent = sum("total_passes");
-        document.getElementById("passingBonusTotal").textContent = sum("team_bonus_points");
-        const me = players.find(p => String(p.player_id) === String(myPlayerId));
-        document.getElementById("personalStanding").hidden = !me;
-        if (me) {
-            document.getElementById("myRank").textContent = "#" + me.passing_rank;
-            document.getElementById("myPoints").textContent = formatPoints(me.passing_points);
-            document.getElementById("myActivities").textContent = formatPoints(me.total_passes);
-        }
-        leaderboard.replaceChildren();
-        const top = players.filter(p => Number(p.passing_points) > 0).slice(0,5);
-        if (!top.length) leaderboard.textContent = "No passing points yet. Be the first to log a session!";
-        const highest = Number(top[0]?.passing_points || 0);
-        top.forEach(p => renderIndividual({...p, personal_rank:p.passing_rank, personal_points:p.passing_points, activity_count:p.total_passes}, highest, leaderboard, "accurate passes"));
-        document.getElementById("lastUpdated").textContent = "Last refreshed: " + new Date().toLocaleString("en-US", {timeZone:"America/Phoenix"}) + " (Arizona time)";
-    } catch (error) {
-        console.error(error);
-        leaderboard.textContent = "Unable to load Passing Mania standings: " + error.message;
-        document.getElementById("personalStanding").hidden = true;
-    } finally {
-        button.disabled = false;
-        button.textContent = "↻ Refresh";
-    }
+let myTeamId=null, myPlayerId=null, ownId=null, currentTab="team", expanded=false, rows=[], busy=false;
+const el=id=>document.getElementById(id);
+const formatPoints=value=>Number(value||0).toLocaleString("en-US",{maximumFractionDigits:2});
+const config={
+ team:["Team Cup","Teams","team_points","team_rank","activity_count","Activities Logged","activities","teams"],
+ individual:["Individual","Players","personal_points","personal_rank","activity_count","Activities Logged","activities","players"],
+ partner:["Partner Cup","Partner Groups","total_points","partner_rank","planned_points","Planned Activities","planned activities","groups"],
+ passing:["Passing Mania","Players","passing_points","passing_rank","total_passes","Accurate Passes","accurate passes","players"],
+ bingo:["Winter Bingo","Players","personal_points","bingo_rank","completed_squares","Completed Squares","completed squares","players"],
+ mafia:["Rush Mafia","Players","personal_points","mafia_rank","puzzles_completed","Puzzles Completed","puzzles completed","players"]
+};
+async function initialize(){
+ try {
+  const {data:{session}}=await db.auth.getSession();
+  if(session){
+   const {data:p}=await db.from("players").select("id, team_id").eq("user_id",session.user.id).single();
+   if(p){myPlayerId=p.id;myTeamId=p.team_id;el("backLink").href="dashboard.html";el("backLink").textContent="← Dashboard";}
+  }
+ }catch(e){console.error(e);}
+ try{
+  const {data,error}=await db.rpc("get_public_competition_weeks");if(error)throw error;
+  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Phoenix",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const part=k=>today.find(x=>x.type===k).value;
+  const date=part("year")+"-"+part("month")+"-"+part("day");
+  for(const w of (data||[]).filter(w=>w.start_date<=date).sort((a,b)=>a.week_number-b.week_number)){
+   const o=document.createElement("option");o.value=String(w.week_id);o.textContent=`Week ${w.week_number} · ${w.start_date} – ${w.end_date}`;el("mafiaWeek").append(o);
+  }
+ }catch(e){console.error(e);el("mafiaWeekNote").textContent="Weekly filters unavailable. Overall standings remain available.";el("mafiaWeekNote").hidden=false;}
+ const tab=new URLSearchParams(location.search).get("tab");await switchTab(Object.hasOwn(config,tab)?tab:"team");
 }
-
-async function loadBingoLeaderboard() {
-    const leaderboard = document.getElementById("leaderboard");
-    const button = document.getElementById("refreshButton");
-    button.disabled = true;
-    button.textContent = "Refreshing...";
-    try {
-        const {data, error} = await db.rpc("get_bingo_leaderboard", {p_week_id: null});
-        if (error) throw error;
-        const players = data || [];
-        const sum = key => formatPoints(players.reduce((n,p) => n + Number(p[key] || 0), 0));
-        document.getElementById("totalTeams").textContent = players.length;
-        document.getElementById("totalPoints").textContent = sum("personal_points");
-        document.getElementById("totalActivities").textContent = sum("completed_squares");
-        document.getElementById("bingoBonusTotal").textContent = sum("team_bonus_points");
-        const me = players.find(p => String(p.player_id) === String(myPlayerId));
-        document.getElementById("personalStanding").hidden = !me;
-        if (me) {
-            document.getElementById("myRank").textContent = "#" + me.bingo_rank;
-            document.getElementById("myPoints").textContent = formatPoints(me.personal_points);
-            document.getElementById("myActivities").textContent = formatPoints(me.completed_squares);
-        }
-        leaderboard.replaceChildren();
-        const top = players.filter(p => Number(p.personal_points) > 0).slice(0,5);
-        if (!top.length) leaderboard.textContent = "No Bingo points yet. Complete a square to get started!";
-        const highest = Number(top[0]?.personal_points || 0);
-        top.forEach(p => renderIndividual({...p, personal_rank:p.bingo_rank, personal_points:p.personal_points, activity_count:p.completed_squares}, highest, leaderboard, "completed squares"));
-        document.getElementById("lastUpdated").textContent = "Last refreshed: " + new Date().toLocaleString("en-US", {timeZone:"America/Phoenix"}) + " (Arizona time)";
-    } catch (error) {
-        console.error(error);
-        leaderboard.textContent = "Unable to load Winter Bingo standings: " + error.message;
-        document.getElementById("personalStanding").hidden = true;
-    } finally {
-        button.disabled = false;
-        button.textContent = "↻ Refresh";
-    }
+async function switchTab(tab){if(busy||!Object.hasOwn(config,tab))return;currentTab=tab;expanded=false;await refreshCurrentTab();}
+function renderRows(){
+ const c=config[currentTab], board=el("leaderboard");board.replaceChildren();
+ const visible=expanded?rows:rows.slice(0,5);const highest=Math.max(0,...rows.map(r=>Number(r[c[2]]||0)));
+ for(const r of visible){
+  if(currentTab==="team")renderTeam(r,highest,board);
+  else if(currentTab==="partner")renderPartner(r,highest,board,ownId);
+  else renderIndividual({...r,personal_rank:r[c[3]],personal_points:r[c[2]],activity_count:r[c[4]],...(currentTab==="mafia"?{mafia_bonus:r.team_bonus_points}:{})},highest,board,c[6]);
+ }
+ if(!rows.length)board.textContent="No standings available for this period.";
+ const b=el("viewAll");b.hidden=rows.length<=5;b.textContent=expanded?"Show Top 5":`View All ${rows.length} ${c[7]}`;b.setAttribute("aria-expanded",String(expanded));
+ el("leaderboardTitle").textContent=c[0]+(rows.length>5&&!expanded?" — Top 5":" Standings");
 }
-
-let mafiaWeeksLoaded = false;
-async function loadMafiaLeaderboard() {
-    const leaderboard = document.getElementById("leaderboard");
-    const button = document.getElementById("refreshButton");
-    const select = document.getElementById("mafiaWeek");
-    button.disabled = true;
-    select.disabled = true;
-    button.textContent = "Refreshing...";
-    leaderboard.textContent = "Loading standings...";
-    document.getElementById("personalStanding").hidden = true;
-    for (const id of ["totalTeams","totalPoints","totalActivities","mafiaBonusTotal"]) document.getElementById(id).textContent = "—";
-    try {
-        if (!mafiaWeeksLoaded) {
-            const {data, error} = await db.rpc("get_public_competition_weeks");
-            if (error) throw error;
-            for (const week of data || []) {
-                const option = document.createElement("option");
-                option.value = String(week.week_id);
-                option.textContent = "Week " + week.week_number + " · " + week.start_date + " – " + week.end_date;
-                select.appendChild(option);
-            }
-            mafiaWeeksLoaded = true;
-        }
-        const {data, error} = await db.rpc("get_mafia_leaderboard", {p_week_id: select.value ? Number(select.value) : null});
-        if (error) throw error;
-        const players = data || [];
-        const sum = key => formatPoints(players.reduce((n,p) => n + Number(p[key] || 0), 0));
-        document.getElementById("totalTeams").textContent = players.length;
-        document.getElementById("totalPoints").textContent = sum("personal_points");
-        document.getElementById("totalActivities").textContent = sum("puzzles_completed");
-        document.getElementById("mafiaBonusTotal").textContent = sum("team_bonus_points");
-        const me = players.find(p => String(p.player_id) === String(myPlayerId));
-        if (me) {
-            document.getElementById("personalStanding").hidden = false;
-            document.getElementById("myRank").textContent = "#" + me.mafia_rank;
-            document.getElementById("myPoints").textContent = formatPoints(me.personal_points);
-            document.getElementById("myActivities").textContent = formatPoints(me.puzzles_completed);
-            document.getElementById("myMafiaBonus").textContent = formatPoints(me.team_bonus_points) + " Team Cup points contributed";
-        }
-        leaderboard.replaceChildren();
-        const top = players.filter(p => Number(p.personal_points) > 0).slice(0,5);
-        if (!top.length) leaderboard.textContent = "No visible Rush Mafia points yet. Hidden scores appear after the deadline.";
-        const highest = Number(top[0]?.personal_points || 0);
-        top.forEach(p => renderIndividual({...p, personal_rank:p.mafia_rank, activity_count:p.puzzles_completed, mafia_bonus:p.team_bonus_points}, highest, leaderboard, "puzzles completed"));
-        document.getElementById("lastUpdated").textContent = "Last refreshed: " + new Date().toLocaleString("en-US", {timeZone:"America/Phoenix"}) + " (Arizona time)";
-    } catch (error) {
-        console.error(error);
-        leaderboard.textContent = "Unable to load Rush Mafia standings: " + error.message;
-    } finally {
-        button.disabled = false;
-        select.disabled = false;
-        button.textContent = "↻ Refresh";
-    }
+async function refreshCurrentTab(){
+ if(busy)return;busy=true;const c=config[currentTab],week=el("mafiaWeek").value?Number(el("mafiaWeek").value):null;
+ el("refreshButton").disabled=true;el("refreshButton").textContent="Refreshing...";el("mafiaWeek").disabled=true;
+ for(const t of Object.keys(config)){el(t+"Tab").disabled=true;el(t+"Tab").classList.toggle("active",t===currentTab);}
+ el("personalStanding").hidden=true;el("myMafiaBonus").hidden=true;el("viewAll").hidden=true;el("leaderboard").textContent="Loading standings...";el("lastUpdated").textContent="";
+ el("summaryLabel").textContent=c[1];el("activitySummaryLabel").textContent=c[5];el("pointsSummaryLabel").textContent=currentTab==="passing"?"Passing Points":currentTab==="bingo"?"Bingo Points":currentTab==="mafia"?"Mafia Points":"Total Points";
+ for(const id of ["totalTeams","totalPoints","totalActivities","passingBonusTotal","bingoBonusTotal","mafiaBonusTotal","participationText"])el(id).textContent="—";
+ el("participationFill").style.width="0%";
+ for(const t of ["passing","bingo","mafia"])el(t+"BonusSummary").hidden=t!==currentTab;
+ if(el("mafiaWeek").options.length>1){el("mafiaWeekNote").hidden=currentTab!=="mafia";el("mafiaWeekNote").textContent="Hidden-feedback puzzle scores appear after their deadlines.";}
+ try{
+  const native=["bingo","mafia"].includes(currentTab);const rpc="get_"+(week&&!native?"weekly_":"")+currentTab+"_leaderboard";
+  const [ranking,participation,profile]=await Promise.all([
+   db.rpc(rpc,native||week?{p_week_id:week}:{}),db.rpc("get_competition_participation",{p_week_id:week}),
+   currentTab==="partner"&&myPlayerId!==null?db.rpc("get_partner_profile",{p_week_id:week}):Promise.resolve({data:null})]);
+  if(ranking.error)throw ranking.error;rows=ranking.data||[];ownId=profile.data?.partner_group_id??null;
+  const sum=k=>formatPoints(rows.reduce((n,r)=>n+Number(r[k]||0),0));
+  el("totalTeams").textContent=rows.length;el("totalPoints").textContent=sum(c[2]);el("totalActivities").textContent=sum(c[4]);
+  if(["passing","bingo","mafia"].includes(currentTab))el(currentTab+"BonusTotal").textContent=sum("team_bonus_points");
+  const p=participation.data?.find(r=>r.competition===c[0]);
+  if(p){const pct=p.eligible?Math.round(100*p.participating/p.eligible):0;el("participationText").textContent=`${p.participating} of ${p.eligible} ${c[7]} · ${pct}%`;el("participationFill").style.width=Math.min(100,pct)+"%";}else el("participationText").textContent="Unavailable";
+  const me=currentTab==="partner"?rows.find(r=>ownId!==null&&String(r.partner_group_id)===String(ownId)):currentTab==="team"?null:rows.find(r=>myPlayerId!==null&&String(r.player_id)===String(myPlayerId));
+  if(me){el("personalStanding").hidden=false;el("myRank").textContent="#"+me[c[3]];el("myPoints").textContent=formatPoints(me[c[2]]);el("myActivities").textContent=formatPoints(me[c[4]]);el("myActivitiesLabel").textContent=c[5];if(currentTab==="mafia"){el("myMafiaBonus").hidden=false;el("myMafiaBonus").textContent=formatPoints(me.team_bonus_points)+" Team Cup points contributed";}}
+  renderRows();el("lastUpdated").textContent="Last refreshed: "+new Date().toLocaleString("en-US",{timeZone:"America/Phoenix"})+" (Arizona time)";
+ }catch(e){console.error(e);rows=[];el("leaderboard").textContent="Unable to load standings: "+e.message;}
+ finally{busy=false;el("refreshButton").disabled=false;el("refreshButton").textContent="↻ Refresh";el("mafiaWeek").disabled=false;for(const t of Object.keys(config))el(t+"Tab").disabled=false;}
 }
-document.getElementById("mafiaWeek").addEventListener("change", () => { if (currentTab === "mafia") loadMafiaLeaderboard(); });
-setInterval(() => {
-    if (currentTab === "mafia" && !document.hidden && !document.getElementById("refreshButton").disabled) loadMafiaLeaderboard();
-}, 60000);
-
-document.getElementById("refreshButton")
-    .addEventListener("click", refreshCurrentTab);
-
-
-    initialize();
-
+el("viewAll").addEventListener("click",()=>{expanded=!expanded;renderRows();});
+el("mafiaWeek").addEventListener("change",()=>{expanded=false;refreshCurrentTab();});
+el("refreshButton").addEventListener("click",refreshCurrentTab);
+setInterval(()=>{if(currentTab==="mafia"&&!document.hidden&&!busy)refreshCurrentTab();},60000);
+initialize();
 </script>
 
 </body>

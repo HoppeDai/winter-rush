@@ -585,5 +585,26 @@ async function loadCompetitionStats(playerId, key, rpc, pointsField, rankField, 
 }
 </script>
 
+<script src="./notifications.js"></script>
+<script src="./onboarding.js"></script>
+
+<script>
+    window.addEventListener("load", async () => {
+        try {
+            const { data, error } = await db.rpc(
+                "get_notification_preferences"
+            );
+
+            if (error || !data?.is_admin) return;
+
+            await WinterRushNotifications.initialize();
+            await WinterRushOnboarding.show();
+
+        } catch (error) {
+            console.error("Onboarding:", error);
+        }
+    });
+</script>
+    
 </body>
 </html>

@@ -718,6 +718,11 @@
 
     // Display fields based on activity scoring method
 
+    function isSleep(activity) {
+        return activity?.scoring_method === "minutes" &&
+            String(activity.name).trim().toLowerCase() === "sleep";
+    }
+
     function updateActivityFields() {
 
         const activity = getSelectedActivity();
@@ -729,6 +734,7 @@
         quantityInput.min = "1";
         quantityInput.step = "1";
         quantityInput.removeAttribute("max");
+        quantityInput.placeholder = "Enter amount";
 
         selectedTeammates.clear();
         teammateSearch.value = "";
@@ -782,7 +788,15 @@
                 units + " " + unitNames[method] +
                 ". Partial amounts earn proportional points.";
 
-            if (method === "minutes") {
+            if (isSleep(activity)) {
+                quantityInput.min = "0.01";
+                quantityInput.step = "0.01";
+                quantityInput.max = "24";
+                quantityInput.placeholder = "e.g. 8.5";
+                document.getElementById("quantityLabel").textContent = "Duration in Hours";
+                document.getElementById("scoringRule").textContent =
+                    (60 / units * points) + " point(s) per hour. Enter decimals, e.g. 7.5 for 7 hours 30 minutes.";
+            } else if (method === "minutes") {
 
                 quantityInput.max = "1440";
 
@@ -834,7 +848,7 @@
             ) {
 
                 base = Math.round(
-                    quantity / units * points * 100
+                    (isSleep(activity) ? quantity * 60 : quantity) / units * points * 100
                 ) / 100;
 
                 validQuantity = true;
@@ -952,7 +966,7 @@
 
             p_duration_minutes:
                 activity.scoring_method === "minutes"
-                    ? quantity : null,
+                    ? (isSleep(activity) ? Math.round(quantity * 6000) / 100 : quantity) : null,
 
             p_duration_seconds:
                 activity.scoring_method === "seconds"

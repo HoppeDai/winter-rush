@@ -349,7 +349,7 @@
                 <p class="muted">
                     Earn 15 additional points for each
                     Winter Rush participant who completed
-                    this activity with you.
+                    this activity with you. Ice Revolution earns 12 bonus points instead.
                 </p>
 
                 <input
@@ -462,12 +462,13 @@
 
     const followup = document.getElementById("followup");
     document.getElementById("dismissFollowup").onclick = () => { followup.hidden = true; };
-    function showFollowup(activity) {
+    function showFollowup(activity, earned) {
         const id = Number(activity.id), category = Number(activity.category_id);
         const passing = id === 17;
         const partner = [1, 2].includes(category) || [14, 15, 22, 26].includes(id);
         followup.hidden = !(passing || partner);
         if (followup.hidden) return;
+        if (partner && !passing) { document.getElementById("partnerEarned").textContent = "+" + formatPoints(earned) + " activity points"; document.getElementById("partnerPrompt").showModal(); }
         document.getElementById("followupText").textContent = passing
             ? "Completed accurate passes? Remember to log them in Passing Mania too."
             : "Remember to record this workout in Partner Cup if you haven't already.";
@@ -565,7 +566,7 @@
 
             if (rosterError) throw rosterError;
 
-            teammates = roster || [];
+            teammates = [...(roster || []), {player_id: "ice-revolution", display_name: "Ice Revolution"}];
 
             categories.forEach(category => {
 
@@ -703,7 +704,7 @@
 
             const name = document.createElement("span");
 
-            name.textContent = player.display_name;
+            name.textContent = player.display_name + (player.player_id === "ice-revolution" ? " (+12 pts)" : " (+15 pts)");
 
             label.appendChild(checkbox);
             label.appendChild(name);
@@ -718,11 +719,6 @@
 
     // Display fields based on activity scoring method
 
-    function isSleep(activity) {
-        return activity?.scoring_method === "minutes" &&
-            String(activity.name).trim().toLowerCase() === "sleep";
-    }
-
     function updateActivityFields() {
 
         const activity = getSelectedActivity();
@@ -734,7 +730,6 @@
         quantityInput.min = "1";
         quantityInput.step = "1";
         quantityInput.removeAttribute("max");
-        quantityInput.placeholder = "Enter amount";
 
         selectedTeammates.clear();
         teammateSearch.value = "";
@@ -788,15 +783,7 @@
                 units + " " + unitNames[method] +
                 ". Partial amounts earn proportional points.";
 
-            if (isSleep(activity)) {
-                quantityInput.min = "0.01";
-                quantityInput.step = "0.01";
-                quantityInput.max = "24";
-                quantityInput.placeholder = "e.g. 8.5";
-                document.getElementById("quantityLabel").textContent = "Duration in Hours";
-                document.getElementById("scoringRule").textContent =
-                    (60 / units * points) + " point(s) per hour. Enter decimals, e.g. 7.5 for 7 hours 30 minutes.";
-            } else if (method === "minutes") {
+            if (method === "minutes") {
 
                 quantityInput.max = "1440";
 
@@ -848,7 +835,7 @@
             ) {
 
                 base = Math.round(
-                    (isSleep(activity) ? quantity * 60 : quantity) / units * points * 100
+                    quantity / units * points * 100
                 ) / 100;
 
                 validQuantity = true;
@@ -856,7 +843,7 @@
 
             if (activity.teammate_bonus_allowed) {
 
-                bonus = selectedTeammates.size * 15;
+                bonus = selectedTeammates.size * 15 - (selectedTeammates.has("ice-revolution") ? 3 : 0);
             }
         }
 
@@ -966,7 +953,7 @@
 
             p_duration_minutes:
                 activity.scoring_method === "minutes"
-                    ? (isSleep(activity) ? Math.round(quantity * 6000) / 100 : quantity) : null,
+                    ? quantity : null,
 
             p_duration_seconds:
                 activity.scoring_method === "seconds"
@@ -974,8 +961,9 @@
 
             p_teammate_ids:
                 activity.teammate_bonus_allowed
-                    ? Array.from(selectedTeammates)
-                    : []
+                    ? Array.from(selectedTeammates).filter(id => id !== "ice-revolution")
+                    : [],
+            p_ice_revolution: activity.teammate_bonus_allowed && selectedTeammates.has("ice-revolution")
         };
 
         followup.hidden = true;
@@ -986,7 +974,7 @@
         try {
 
             const { data, error } =
-                await db.rpc("submit_activity", entry);
+                await db.rpc("submit_activity_with_ice", entry);
 
             if (error) throw error;
 
@@ -1007,7 +995,7 @@
                 "Activity submitted successfully! +" +
                 formatPoints(earned) + " points earned.";
 
-            showFollowup(activity);
+            showFollowup(activity, earned);
 
             await loadHistory();
 
@@ -1187,5 +1175,6 @@ history.appendChild(row);
 
 </script>
 
-</body>
+<dialog id="partnerPrompt" aria-labelledby="partnerPromptTitle" style="background:#142438;color:#fff;border:2px solid #75bfff;border-radius:20px;padding:24px;width:min(420px,calc(100% - 32px));box-sizing:border-box;text-align:center;box-shadow:0 20px 80px #0009">
+<div style="font-size:32px;color:#86efac">✓</div><h2>Workout successfully logged!</h2><p id="partnerEarned" style="color:#86efac;font-weight:bold"></p><hr style="opacity:.25"><h2 id="partnerPromptTitle">Wait! You're not done yet.</h2><p>Record this workout in Partner Cup if you haven't already.</p><div style="background:#203650;border-radius:12px;padding:16px;margin:16px 0"><small>Potential weekly bonuses</small><div style="display:flex;justify-content:space-around;margin-top:10px"><div><strong style="font-size:26px;color:#86efac">+100</strong><br>Individual</div><div><strong style="font-size:26px;color:#86efac">+150</strong><br>Team Cup</div></div></div><a href="partner.html" style="display:block;background:#2563eb;color:white;padding:15px;border-radius:10px;font-weight:bold;text-decoration:none">Go to Partner Cup →</a><form method="dialog"><button style="margin-top:12px;background:transparent;color:#cbd5e1;border:0;padding:12px;cursor:pointer">Skip for now</button></form></dialog><style>#partnerPrompt::backdrop{background:#000b}</style></body>
 </html>

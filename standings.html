@@ -298,7 +298,7 @@
 
 <main class="standings-container">
 
-    <h1>🏆 Leaderboards</h1>
+    <h1>🏆 Leaderboards</h1><p><a href="#showdown" class="refresh-button">🏋️ Swole Master / 🏃 Mile Menace ↓</a></p>
 
     <p class="muted">
         Winter Rush Championship standings
@@ -402,6 +402,12 @@
     <button class="refresh-button" id="viewAll" hidden style="width:100%;margin-top:10px" aria-expanded="false">View All</button>
 <p class="muted" id="lastUpdated"></p>
 
+<section class="summary-card" id="showdown" style="margin-bottom:20px;scroll-margin-top:20px">
+<h2>Daily Showdown</h2><p class="muted">Base activity points only. Daily rewards: 1st +50 · Top 5 +30 · Top 10 +15, each for Individual and Team Cup.</p>
+<div class="tabs" id="sdAwards"><button class="tab active" data-award="swole">🏋️ Swole Master</button><button class="tab" data-award="mile">🏃 Mile Menace</button></div>
+<div class="tabs" id="sdPeriods"><button class="tab active" data-period="overall">Overall</button><button class="tab" data-period="weekly">Weekly</button><button class="tab" data-period="daily">Daily</button></div>
+<div class="tabs" id="sdWeeks" hidden></div><div id="sdDays" hidden><button class="refresh-button" id="sdPrev">←</button> <input type="date" id="sdDate" aria-label="Leaderboard date"> <button class="refresh-button" id="sdNext">→</button></div>
+<p id="sdStatus" class="muted" role="status"></p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th>Rank</th><th>Player</th><th>Base pts</th><th>Wins</th><th>Top 5</th><th>Top 10</th><th>Bonus*</th></tr></thead><tbody id="sdRows"></tbody></table></div><p class="muted">*Includes today's projected reward. Past daily rewards remain adjustable until their 14-day lock. Weekly ranks lock independently.</p></section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -725,5 +731,7 @@ setInterval(()=>{if(currentTab==="mafia"&&!document.hidden&&!busy)refreshCurrent
 initialize();
 </script>
 
-</body>
+<script>
+(()=>{const $=id=>document.getElementById(id), today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Phoenix'}).format(new Date()), add=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);let award=new URLSearchParams(location.search).get('award')==='mile'?'mile':'swole',period='overall',weeks=[],week=null,seq=0;const date=$('sdDate');date.value=today;function buttons(){document.querySelectorAll('#sdAwards button').forEach(b=>b.classList.toggle('active',b.dataset.award===award));document.querySelectorAll('#sdPeriods button').forEach(b=>b.classList.toggle('active',b.dataset.period===period));$('sdWeeks').hidden=period!=='weekly';$('sdDays').hidden=period!=='daily';document.querySelectorAll('#sdWeeks button').forEach(b=>b.classList.toggle('active',b.dataset.start===week?.start_date));}async function load(){buttons();const token=++seq,start=period==='daily'?date.value:period==='weekly'?week?.start_date:null; $('sdRows').replaceChildren();if(period!=='overall'&&!start){$('sdStatus').textContent='No period available';return;}const end=period==='weekly'?week.end_date:start;const lock=end?add(end,15):null;$('sdStatus').textContent=period==='overall'?'Overall · Live totals':today>=lock?'Final · Locked '+lock:period==='daily'&&start===today?'Today · Projected rewards':'Open · Locks '+lock+' at 12 AM Arizona time';try{const {data,error}=await db.rpc('get_showdown_leaderboard',{p_award:award,p_period:period,p_period_start:start});if(token!==seq)return;if(error)throw error;for(const r of data||[]){const tr=document.createElement('tr');for(const v of [r.rank??'—',r.display_name,r.base_points,r.wins,r.top_five,r.top_ten,r.bonus_points]){const td=document.createElement('td');td.textContent=v;td.style.padding='9px 5px';td.style.borderBottom='1px solid #8884';tr.append(td);} $('sdRows').append(tr);}}catch(e){if(token===seq)$('sdStatus').textContent='Unable to load leaderboard: '+e.message;}}document.querySelectorAll('#sdAwards button').forEach(b=>b.onclick=()=>{award=b.dataset.award;load()});document.querySelectorAll('#sdPeriods button').forEach(b=>b.onclick=()=>{period=b.dataset.period;load()});date.onchange=()=>{if(date.value<date.min||date.value>date.max)date.value=date.max;load()};for(const [id,n] of [['sdPrev',-1],['sdNext',1]])$(id).onclick=()=>{const d=add(date.value,n);if(d>=date.min&&d<=date.max){date.value=d;load()}};async function init(){const {data,error}=await db.rpc('get_public_competition_weeks');if(!error){weeks=(data||[]).sort((a,b)=>a.week_number-b.week_number);week=weeks.filter(w=>w.start_date<=today).at(-1);if(weeks.length){date.min=weeks[0].start_date;date.max=today<weeks.at(-1).end_date?today:weeks.at(-1).end_date;date.value=date.max;}for(const w of weeks){const b=document.createElement('button');b.className='tab';b.dataset.start=w.start_date;b.textContent='Week '+w.week_number;b.disabled=w.start_date>today;b.onclick=()=>{week=w;load()};$('sdWeeks').append(b);}}else{date.min='2026-12-01';date.max=today;}load();}init();})();
+</script></body>
 </html>

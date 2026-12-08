@@ -351,7 +351,7 @@
         <a class="competition-card" href="rules.html"><h3>📖 Rules &amp; Scoring</h3><div class="muted">Competition rules, point values and bonuses</div></a>
     </section>
 
-    <section class="weekly-card">
+    <h2 class="section-heading">Daily Showdown</h2><p class="muted">Overall rank · base points only</p><section class="competition-grid score-grid"><a class="competition-card score-card" href="standings.html?award=swole#showdown"><div class="competition-icon">🏋️</div><div class="score-info"><h3>Swole Master</h3><div class="muted" id="sd-swole">Loading…</div></div><div class="score-number"><div class="stat-value" id="sd-p-swole">—</div><div class="muted">Base points</div></div></a><a class="competition-card score-card" href="standings.html?award=mile#showdown"><div class="competition-icon">🏃</div><div class="score-info"><h3>Mile Menace</h3><div class="muted" id="sd-mile">Loading…</div></div><div class="score-number"><div class="stat-value" id="sd-p-mile">—</div><div class="muted">Base points</div></div></a></section><section class="weekly-card">
         <h2>Your Weekly Progress</h2>
         <label class="muted" for="progressWeek">Competition week</label>
         <select class="nav-button" id="progressWeek" disabled></select>
@@ -451,6 +451,7 @@
         } catch(e) {console.error("Weekly weeks",e);status.textContent="Unable to load competition weeks. Refresh the page to retry.";}
     }
 
+    async function loadShowdown(id){await Promise.all(['swole','mile'].map(async award=>{const label=document.getElementById('sd-'+award);try{const {data,error}=await db.rpc('get_showdown_leaderboard',{p_award:award});if(error)throw error;const me=(data||[]).find(r=>String(r.player_id)===String(id));document.getElementById('sd-p-'+award).textContent=me?.base_points??0;label.textContent=(me?.rank?'Rank #'+me.rank:'Unranked')+' · '+(me?.bonus_points??0)+' bonus pts incl. projected';}catch(e){label.textContent='Unavailable';}}));}
     function comingSoon() {
         alert("This feature is coming soon!");
     }
@@ -540,7 +541,7 @@
         document.getElementById("loadingMessage").hidden = true;
         document.getElementById("dashboard").hidden = false;
         await Promise.allSettled([
-            loadDashboardStats(), loadPartnerStats(), loadWeeklyProgress(player),
+            loadDashboardStats(), loadPartnerStats(), loadWeeklyProgress(player), loadShowdown(player.id),
             loadCompetitionStats(player.id, "mafia", "get_mafia_leaderboard", "personal_points", "mafia_rank", {p_week_id:null}),
             loadCompetitionStats(player.id, "passing", "get_passing_leaderboard", "passing_points", "passing_rank"),
             loadCompetitionStats(player.id, "bingo", "get_bingo_leaderboard", "personal_points", "bingo_rank", {p_week_id:null})
